@@ -32,13 +32,24 @@ public class Modelo {
     // Limite das listas, para a memória não crescer sem fim (RNF03).
     private static final int MAX_EVENTOS = 200;
     private static final int MAX_ALARMES = 200;
+    private static final int MAX_CONDICOES = 200;
 
     private final TreeMap<Integer, BufferCircular> series = new TreeMap<>();
     private final Map<String, EventoProtecao> eventos = mapaLimitado(MAX_EVENTOS);
     private final Map<Integer, EstadoChave> chaves = new TreeMap<>();
     private final Map<String, AlarmeCep> alarmes = mapaLimitado(MAX_ALARMES);
     private final Map<String, EstadoEmissor> emissores = new TreeMap<>();
+    private final Map<Long, CondicaoAtendida> condicoes = mapaLimitado(MAX_CONDICOES);
+    private long contadorCondicoes = 0;
     private long ignorados = 0;
+    private long recebidoMaisAntigo = 0;   // RNF01: pacote mais antigo ainda não visto pela tela
+
+    // Quem enviou comandos (102/10, 100/11) e espera a resposta que chega pela 5300.
+    private volatile OuvinteRespostas ouvinte;
+
+    public void setOuvinte(OuvinteRespostas ouvinte) {
+        this.ouvinte = ouvinte;
+    }
 
     // Dados internos de um emissor; mutável porque só o modelo mexe nele.
     private static class EstadoEmissor {
@@ -63,6 +74,10 @@ public class Modelo {
             return; // duplicado: processa uma única vez (Contrato, seção 8)
         }
 
+        if (recebidoMaisAntigo == 0) {
+            recebidoMaisAntigo = p.recebidoEm();
+        }
+
         JsonNode c = p.corpo();
         switch (cab.tipo()) {
             case "1/1" -> { } // heartbeat: só atualiza o "visto por último", já feito acima
@@ -71,7 +86,10 @@ public class Modelo {
             case "101/2" -> aplicarFimEvento(cab, c);
             case "102/1", "102/11" -> aplicarChave(cab, c);
             case "103/2" -> aplicarAlarme(cab, c);
-            default -> ignorados++; // tipo desconhecido ou da v1.1 (100/12, 104/1): ignora
+            case "104/1" -> aplicarCondicao(cab, c);
+            case "100/12" -> aplicarRespostaMU(c);
+            // tipo desconhecido, ou 103/1 (vai do 5b ao 5a e não deveria chegar aqui): ignora
+            default -> ignorados++;
         }
     }
 
@@ -135,7 +153,34 @@ public class Modelo {
         EstadoChave anterior = chaves.get(idChave);
         // O 102/11 não traz idAtivo; reaproveita o do último 102/1.
         String idAtivo = Campos.textoOpcional(c, "idAtivo", anterior != null ? anterior.idAtivo() : "?");
-        chaves.put(idChave, new EstadoChave(idChave, idAtivo, estado, cab.tipo(), cab.ts()));
+        // modo é da v1.1: se faltar, mantém o anterior (ou NORMAL).
+        String modo = Campos.textoOpcional(c, "modo", anterior != null ? anterior.modo() : "NORMAL");
+        chaves.put(idChave, new EstadoChave(idChave, idAtivo, estado, modo, cab.tipo(), cab.ts()));
+
+        OuvinteRespostas o = ouvinte;
+        if (o != null && cab.tipo().equals("102/11")) {
+            o.respostaChave(idChave, Campos.texto(c, "idComando"), Campos.textoOpcional(c, "resultado", "?"));
+        }
+    }
+
+    private void aplicarCondicao(Cabecalho cab, JsonNode c) throws PacoteInvalidoException {
+        CondicaoAtendida cond = new CondicaoAtendida(
+                Campos.inteiro(c, "idCondicao"),
+                Campos.textoOpcional(c, "descricao", "?"),
+                Campos.textoOpcional(c, "tipoDisparo", "?"),
+                Campos.textoOpcional(c, "moduloDisparo", "?"),
+                (int) Campos.longoOpcional(c, "idOrigemDisparo", 0),
+                Campos.longoOpcional(c, "seqDisparo", 0),
+                cab.ts());
+        condicoes.put(++contadorCondicoes, cond);
+    }
+
+    private void aplicarRespostaMU(JsonNode c) throws PacoteInvalidoException {
+        OuvinteRespostas o = ouvinte;
+        if (o != null) {
+            o.respostaMU(Campos.inteiro(c, "idMU"), Campos.inteiro(c, "idRequisicao"),
+                    c.path("aceito").asBoolean(false), Campos.textoOpcional(c, "motivo", ""));
+        }
     }
 
     private void aplicarAlarme(Cabecalho cab, JsonNode c) throws PacoteInvalidoException {
@@ -204,7 +249,16 @@ public class Modelo {
                 List.copyOf(chaves.values()),
                 List.copyOf(alarmes.values()),
                 listaEmissores,
-                ignorados);
+                ignorados,
+                List.copyOf(condicoes.values()),
+                lerEZerarRecebido());
+    }
+
+    // Só a tela pode chamar retrato(), porque ele zera o recebidoMaisAntigo.
+    private long lerEZerarRecebido() {
+        long r = recebidoMaisAntigo;
+        recebidoMaisAntigo = 0;
+        return r;
     }
 
     // LinkedHashMap que descarta o item mais antigo quando passa do limite.

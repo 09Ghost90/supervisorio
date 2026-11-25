@@ -4,6 +4,7 @@ import br.ufu.sctr.pacote.LeitorPacote;
 import br.ufu.sctr.pacote.Pacote;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -25,7 +26,7 @@ public class ServidorTcp {
     // Conexões abertas, para poder fechar todas ao parar.
     private final Set<Socket> conexoes = ConcurrentHashMap.newKeySet();
 
-    private ServerSocket serverSocket;
+    private volatile ServerSocket serverSocket;
     private Thread threadAceite;
 
     public ServidorTcp(int porta, LeitorPacote leitor, BlockingQueue<Pacote> fila, ContadorErros erros) {
@@ -36,18 +37,29 @@ public class ServidorTcp {
     }
 
     // Abre a porta e começa a aceitar conexões. Lança IOException se a porta estiver ocupada.
+    // Pode ser chamado de novo depois de parar() (botão Iniciar após Parar).
     public void iniciar() throws IOException {
-        serverSocket = new ServerSocket(porta);
-        threadAceite = new Thread(this::aceitarConexoes, "aceite-" + porta);
+        ServerSocket ss = new ServerSocket();
+        ss.setReuseAddress(true); // permite reabrir a porta logo depois do Parar
+        try {
+            ss.bind(new InetSocketAddress(porta));
+        } catch (IOException e) {
+            ss.close();
+            throw e;
+        }
+        serverSocket = ss;
+        // A thread recebe o seu próprio ServerSocket: depois de um Parar + Iniciar, a thread
+        // antiga não enxerga o socket novo e termina, em vez de aceitar conexões nele também.
+        threadAceite = new Thread(() -> aceitarConexoes(ss), "aceite-" + porta);
         threadAceite.setDaemon(true);
         threadAceite.start();
         LOG.info("Servidor ouvindo na porta " + porta);
     }
 
-    private void aceitarConexoes() {
-        while (!serverSocket.isClosed()) {
+    private void aceitarConexoes(ServerSocket ss) {
+        while (!ss.isClosed()) {
             try {
-                Socket socket = serverSocket.accept();
+                Socket socket = ss.accept();
                 conexoes.add(socket);
                 ConexaoLeitura conexao = new ConexaoLeitura(socket, leitor, fila, erros, () -> conexoes.remove(socket));
                 Thread t = new Thread(conexao, "leitura-" + socket.getRemoteSocketAddress());
