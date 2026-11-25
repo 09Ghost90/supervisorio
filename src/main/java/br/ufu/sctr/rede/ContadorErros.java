@@ -3,7 +3,7 @@ package br.ufu.sctr.rede;
 import java.util.concurrent.atomic.AtomicLong;
 
 // Contadores de problemas de recepção (RNF04). Várias threads somam ao mesmo tempo.
-// por isso AtomicLong. A tela vai ler estes números no rodapé (etapa 9).
+// por isso AtomicLong. A tela lê estes números no rodapé (feito na etapa 7).
 public class ContadorErros {
     
     private final AtomicLong invalidos = new AtomicLong();

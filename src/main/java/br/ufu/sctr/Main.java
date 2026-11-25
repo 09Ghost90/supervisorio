@@ -33,7 +33,7 @@ public class Main {
         threadModelo.setDaemon(true);
         threadModelo.start();
 
-        // Provisório: o servidor sobe junto com o programa. Na etapa 10 isso vai para o botão Iniciar.
+        // Provisório: o servidor sobe junto com o programa. Na etapa 11 isso vai para o botão Iniciar.
         ServidorTcp servidor = new ServidorTcp(PORTA, new LeitorPacote(), fila, erros);
         String erroPorta = null;
         try {
