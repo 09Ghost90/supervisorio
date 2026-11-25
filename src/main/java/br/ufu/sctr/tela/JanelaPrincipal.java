@@ -80,11 +80,11 @@ public class JanelaPrincipal extends JFrame {
             JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
             barra.setBorder(BorderFactory.createTitledBorder("(1) Controle"));
 
-            // Iniciar e Parar passam a funcionar na etapa 10.
+            // Iniciar e Parar passam a funcionar na etapa 11.
             btnIniciar.setEnabled(false);
             btnParar.setEnabled(false);
-            btnIniciar.setToolTipText("Disponível na etapa 10");
-            btnParar.setToolTipText("Disponível na etapa 10");
+            btnIniciar.setToolTipText("Disponível na etapa 11");
+            btnParar.setToolTipText("Disponível na etapa 11");
             lblEstado.setFont(lblEstado.getFont().deriveFont(Font.BOLD));
             barra.add(btnIniciar);
             barra.add(btnParar);
