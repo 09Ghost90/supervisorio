@@ -4,8 +4,9 @@ import br.ufu.sctr.modelo.EstadoChave;
 import br.ufu.sctr.rede.GerenciadorComandos.Comando;
 import br.ufu.sctr.rede.GerenciadorComandos.Situacao;
 
-// Uma linha da área 4: o estado confirmado, o último comando do operador e a conexão 5600.
-public record LinhaChave(EstadoChave estado, Comando comando, boolean conectada) {
+// Uma linha da área 4: o estado confirmado, o último comando do operador, a conexão 5600 e a
+// idade do estado (há quanto tempo chegou o último 102/1 ou 102/11, arredondada a 100 ms).
+public record LinhaChave(EstadoChave estado, Comando comando, boolean conectada, long idadeMs) {
 
     public int idChave() {
         return estado.idChave();
@@ -20,11 +21,23 @@ public record LinhaChave(EstadoChave estado, Comando comando, boolean conectada)
         return comando != null && comando.situacao() == Situacao.PENDENTE;
     }
 
+    // Qualidade do dado (ISA-101): sem 102/1 há mais de 2 s, o último estado não vale mais.
+    public boolean desconhecida() {
+        return idadeMs > EstadoChave.VALIDADE_MS;
+    }
+
     public String estadoExibido() {
         if (semResposta()) {
             return "INDEFINIDA";
         }
+        if (desconhecida()) {
+            return "DESCONHECIDA (último: " + estado.estado() + ")";
+        }
         return estado.emManutencao() ? estado.estado() + " (em manutenção)" : estado.estado();
+    }
+
+    public String idadeExibida() {
+        return String.format("%.1f s", idadeMs / 1000.0);
     }
 
     public String comandoExibido() {

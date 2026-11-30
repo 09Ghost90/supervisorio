@@ -1,5 +1,7 @@
 package br.ufu.sctr.rede;
 
+import br.ufu.sctr.tempo.Prioridades;
+import br.ufu.sctr.tempo.Tarefas;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.BufferedWriter;
@@ -29,7 +31,7 @@ public class ConexaoCliente implements Runnable {
     private Socket socket;
     private Writer saida;
     private long seq = 0;            // seq próprio desta conexão: o receptor vê a sequência sem lacunas
-    private long ultimoEnvio = 0;
+    private long ultimoEnvioNs = 0;   // nanoTime: intervalo do heartbeat não salta com o NTP
 
     private volatile boolean ativa = true;
     private volatile boolean conectada = false;
@@ -42,8 +44,7 @@ public class ConexaoCliente implements Runnable {
     }
 
     public void iniciar() {
-        thread = new Thread(this, nome);
-        thread.setDaemon(true);
+        thread = Prioridades.thread(this, nome, Prioridades.CLIENTES);
         thread.start();
     }
 
@@ -64,8 +65,10 @@ public class ConexaoCliente implements Runnable {
         while (ativa) {
             if (!conectada) {
                 conectar();
-            } else if (System.currentTimeMillis() - ultimoEnvio >= HEARTBEAT_MS) {
+            } else if (System.nanoTime() - ultimoEnvioNs >= HEARTBEAT_MS * 1_000_000L) {
+                long t0 = Tarefas.HEARTBEAT.inicio();
                 enviar("1/1", n -> n.put("intervaloMs", HEARTBEAT_MS));
+                Tarefas.HEARTBEAT.fim(t0);
             }
             try {
                 Thread.sleep(conectada ? 100 : RECONEXAO_MS);
@@ -84,7 +87,7 @@ public class ConexaoCliente implements Runnable {
             synchronized (this) {
                 socket = s;
                 saida = new BufferedWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-                ultimoEnvio = 0; // manda o primeiro heartbeat logo
+                ultimoEnvioNs = System.nanoTime() - HEARTBEAT_MS * 1_000_000L; // manda o primeiro heartbeat logo
                 conectada = true;
             }
             LOG.info(nome + ": conectado a " + host + ":" + porta);
@@ -104,7 +107,7 @@ public class ConexaoCliente implements Runnable {
         try {
             saida.write(Envio.linha(pacote));
             saida.flush();
-            ultimoEnvio = System.currentTimeMillis();
+            ultimoEnvioNs = System.nanoTime();
             return true;
         } catch (IOException e) {
             LOG.warning(nome + ": falha ao enviar " + tipo + " (" + e.getMessage() + "), reconectando");

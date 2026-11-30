@@ -1,5 +1,10 @@
 package br.ufu.sctr.rede;
 
+import br.ufu.sctr.tempo.Latencias;
+import br.ufu.sctr.tempo.Prioridades;
+import br.ufu.sctr.tempo.Tarefas;
+
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -11,6 +16,12 @@ import java.util.logging.Logger;
 // Comando manual de chave (RF09). Uma conexão com a porta 5600 por chave; envia o 102/10,
 // espera o 102/11 por 50 ms e reenvia o MESMO idComando, até 3 envios (contrato v1.1).
 // O 102/11 chega pela porta 5300, passa pelo modelo e o modelo chama confirmar().
+//
+// Tempo real: é a única tarefa FIRM do módulo (τ5). Prazos:
+//  - meta do contrato: 102/11 em até 100 ms (cobre o 1º e o 2º envio);
+//  - prazo para declarar a chave INDEFINIDA: 3 envios x 50 ms = 150 ms depois do 1º envio.
+// O 102/11 viaja pela fila de EVENTOS (prioritária), então não espera atrás das medidas.
+// O tempo de resposta (1º envio -> 102/11 aplicado) é medido com nanoTime em Latencias.COMANDO.
 public class GerenciadorComandos {
 
     private static final Logger LOG = Logger.getLogger(GerenciadorComandos.class.getName());
@@ -18,15 +29,19 @@ public class GerenciadorComandos {
     public static final int PORTA_CHAVES = 5600;
     public static final int TIMEOUT_MS = 50;
     public static final int MAX_ENVIOS = 3;
+    public static final int META_RESPOSTA_MS = 100;                     // contrato, seção 7
+    public static final int PRAZO_INDEFINIDA_MS = TIMEOUT_MS * MAX_ENVIOS; // 150 ms
 
     public enum Situacao {
         PENDENTE, EXECUTADO, JA_NO_ESTADO, REJEITADO, SEM_RESPOSTA
     }
 
     // Último comando de cada chave, para a tela mostrar.
-    public record Comando(String idComando, int idChave, String acao, Situacao situacao, int envios, long ts) {
+    // ts = hora de parede (para comparar com o ts do 102/1); enviadoNs = relógio monotônico (para medir).
+    public record Comando(String idComando, int idChave, String acao, Situacao situacao, int envios, long ts,
+                          long enviadoNs) {
         Comando com(Situacao nova, int novosEnvios) {
-            return new Comando(idComando, idChave, acao, nova, novosEnvios, ts);
+            return new Comando(idComando, idChave, acao, nova, novosEnvios, ts, enviadoNs);
         }
 
         boolean aguardando(String id) {
@@ -38,11 +53,8 @@ public class GerenciadorComandos {
     private final Map<Integer, ConexaoCliente> conexoes = new ConcurrentHashMap<>();
     private final Map<Integer, Comando> ultimos = new ConcurrentHashMap<>();
     private final AtomicLong contador = new AtomicLong();
-    private final ScheduledExecutorService agenda = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "comandos");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ScheduledExecutorService agenda = Executors.newSingleThreadScheduledExecutor(
+            r -> Prioridades.thread(r, "comandos", Prioridades.COMANDOS));
     private volatile boolean ativo = false;
 
     public GerenciadorComandos(String host) {
@@ -77,6 +89,10 @@ public class GerenciadorComandos {
         return c != null && c.conectada();
     }
 
+    public List<Integer> chavesConhecidas() {
+        return List.copyOf(conexoes.keySet());
+    }
+
     public Comando ultimo(int idChave) {
         return ultimos.get(idChave);
     }
@@ -91,7 +107,8 @@ public class GerenciadorComandos {
             return "Chave " + idChave + " já tem um comando pendente.";
         }
         String idComando = Envio.MODULO + "-" + contador.incrementAndGet();
-        ultimos.put(idChave, new Comando(idComando, idChave, acao, Situacao.PENDENTE, 0, System.currentTimeMillis()));
+        ultimos.put(idChave, new Comando(idComando, idChave, acao, Situacao.PENDENTE, 0,
+                System.currentTimeMillis(), System.nanoTime()));
         LOG.info("Comando " + idComando + ": " + acao + " chave " + idChave);
         agenda.execute(() -> tentar(idComando, idChave, acao));
         return null;
@@ -99,6 +116,15 @@ public class GerenciadorComandos {
 
     // Um envio do 102/10. Agenda a próxima tentativa para daqui a 50 ms.
     private void tentar(String idComando, int idChave, String acao) {
+        long t0 = Tarefas.COMANDO.inicio();
+        try {
+            tentarUmaVez(idComando, idChave, acao);
+        } finally {
+            Tarefas.COMANDO.fim(t0);
+        }
+    }
+
+    private void tentarUmaVez(String idComando, int idChave, String acao) {
         Comando atual = ultimos.get(idChave);
         if (atual == null || !idComando.equals(atual.idComando()) || atual.situacao() != Situacao.PENDENTE) {
             return; // já respondido
@@ -140,6 +166,15 @@ public class GerenciadorComandos {
         if (s == null) {
             LOG.warning("102/11 com resultado desconhecido: " + resultado);
             return;
+        }
+        Comando atual = ultimos.get(idChave);
+        if (atual != null && atual.aguardando(idComando)) {
+            long ns = System.nanoTime() - atual.enviadoNs();
+            Latencias.COMANDO.registrarNs(ns);
+            long ms = ns / 1_000_000;
+            if (ms > META_RESPOSTA_MS) {
+                LOG.warning("Comando " + idComando + ": 102/11 em " + ms + " ms (meta " + META_RESPOSTA_MS + " ms)");
+            }
         }
         ultimos.computeIfPresent(idChave, (k, c) -> c.aguardando(idComando) ? c.com(s, c.envios()) : c);
         if (s == Situacao.REJEITADO) {

@@ -30,6 +30,7 @@ public class PainelChaves extends PainelTabela<LinhaChave> {
                 new TabelaLinhas.Coluna<>("Estado", LinhaChave::estadoExibido),
                 new TabelaLinhas.Coluna<>("Via", l -> l.estado().origem()),
                 new TabelaLinhas.Coluna<>("Hora", l -> Formatos.hora(l.estado().ts())),
+                new TabelaLinhas.Coluna<>("Idade", LinhaChave::idadeExibida),
                 new TabelaLinhas.Coluna<>("5600", l -> l.conectada() ? "conectada" : "sem conexão"),
                 new TabelaLinhas.Coluna<>("Último comando", LinhaChave::comandoExibido)
         ), PainelChaves::cor);
@@ -48,7 +49,7 @@ public class PainelChaves extends PainelTabela<LinhaChave> {
     }
 
     private static Color[] cor(LinhaChave l) {
-        if (l.estado().emAlarme() || l.semResposta()
+        if (l.estado().emAlarme() || l.semResposta() || l.desconhecida()
                 || (l.comando() != null && l.comando().situacao() == Situacao.REJEITADO)) {
             return new Color[]{Cores.ALARME_FUNDO, Cores.ALARME_TEXTO};
         }
@@ -62,12 +63,14 @@ public class PainelChaves extends PainelTabela<LinhaChave> {
     }
 
     // Chamado a cada tique pela JanelaPrincipal.
-    public void atualizar(List<EstadoChave> chaves, boolean monitorando) {
+    // instanteNs = hora do retrato no relógio monotônico, para calcular a idade de cada estado.
+    public void atualizar(List<EstadoChave> chaves, boolean monitorando, long instanteNs) {
         this.monitorando = monitorando;
         List<LinhaChave> linhas = new ArrayList<>();
         for (EstadoChave ch : chaves) {
             comandos.conhecerChave(ch.idChave()); // abre a conexão 5600 na primeira vez
-            linhas.add(new LinhaChave(ch, comandos.ultimo(ch.idChave()), comandos.conectada(ch.idChave())));
+            long idadeMs = (instanteNs - ch.recebidoNs()) / 1_000_000 / 100 * 100;
+            linhas.add(new LinhaChave(ch, comandos.ultimo(ch.idChave()), comandos.conectada(ch.idChave()), idadeMs));
         }
         Integer selecionada = selecionada();
         if (atualizar(linhas) && selecionada != null) {
@@ -103,6 +106,8 @@ public class PainelChaves extends PainelTabela<LinhaChave> {
             lblAviso.setText("Chave " + l.idChave() + " sem conexão: comando indisponível");
         } else if (l.comando() != null && l.comando().situacao() == Situacao.REJEITADO) {
             lblAviso.setText("Último comando REJEITADO pela chave " + l.idChave());
+        } else if (l.desconhecida()) {
+            lblAviso.setText("Chave " + l.idChave() + " sem 102/1 há " + l.idadeExibida() + ": estado DESCONHECIDO");
         } else if (l.semResposta()) {
             lblAviso.setText("Chave " + l.idChave() + " não respondeu a 3 envios: INDEFINIDA");
         } else {

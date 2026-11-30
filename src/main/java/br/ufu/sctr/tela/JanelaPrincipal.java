@@ -1,7 +1,6 @@
 package br.ufu.sctr.tela;
 
 import br.ufu.sctr.controle.Controlador;
-import br.ufu.sctr.controle.Metricas;
 import br.ufu.sctr.modelo.AlarmeCep;
 import br.ufu.sctr.modelo.CondicaoAtendida;
 import br.ufu.sctr.modelo.Emissor;
@@ -9,8 +8,14 @@ import br.ufu.sctr.modelo.EventoProtecao;
 import br.ufu.sctr.modelo.Modelo;
 import br.ufu.sctr.modelo.Retrato;
 import br.ufu.sctr.rede.ContadorErros;
+import br.ufu.sctr.rede.FilaDupla;
 import br.ufu.sctr.rede.GerenciadorComandos;
 import br.ufu.sctr.rede.GerenciadorParametros;
+import br.ufu.sctr.tempo.Histograma;
+import br.ufu.sctr.tempo.Latencias;
+import br.ufu.sctr.tempo.Metricas;
+import br.ufu.sctr.tempo.Tarefas;
+import br.ufu.sctr.tempo.Watchdog;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -30,22 +35,27 @@ import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
+import java.util.Locale;
 
 // Tela única do supervisório, com as 5 áreas da Tabela 2.4.2.1 do TR-03.
 // Tudo aqui roda na thread da interface (EDT). A tela só lê o retrato; nunca a rede.
 public class JanelaPrincipal extends JFrame {
 
     // Período do redesenho: 50 ms = 20 quadros/s, folga grande para os 200 ms do RNF01.
+    // O tique é a tarefa periódica τ3 (T = D = 50 ms); o desenho do gráfico é a τ4.
     private static final int TIQUE_MS = 50;
 
     private final Modelo modelo;
     private final ContadorErros erros;
-    private final BlockingQueue<?> fila;
-    private final int capacidadeFila;
+    private final FilaDupla fila;
     private final Controlador controlador;
     private final GerenciadorParametros parametros;
     private final Metricas metricas;
+    private final Watchdog watchdog;
+    private long ultimoTiqueNs = 0;
+
+    // Faixa vermelha "DADOS CONGELADOS" (watchdog). Escondida enquanto está tudo bem.
+    private final JLabel faixaWatchdog = new JLabel();
 
     // (1) Barra de controle
     private final JButton btnIniciar = new JButton("Iniciar");
@@ -64,7 +74,8 @@ public class JanelaPrincipal extends JFrame {
     // (3) Eventos de proteção e condições do Módulo 4
     private final PainelTabela<EventoProtecao> painelEventos = new PainelTabela<>(null, List.of(
             new TabelaLinhas.Coluna<>("Situação", ev -> ev.ativo() ? "ATIVO" : "encerrado"),
-            new TabelaLinhas.Coluna<>("Início", ev -> Formatos.hora(ev.tsInicio())),
+            new TabelaLinhas.Coluna<>("Causa (tsMedida)", ev -> Formatos.hora(ev.tsCausa())),
+            new TabelaLinhas.Coluna<>("Detecção", ev -> ev.deteccaoMs() < 0 ? "-" : ev.deteccaoMs() + " ms"),
             new TabelaLinhas.Coluna<>("MU", EventoProtecao::idMU),
             new TabelaLinhas.Coluna<>("Ativo", EventoProtecao::idAtivo),
             new TabelaLinhas.Coluna<>("Função", EventoProtecao::funcao),
@@ -96,30 +107,68 @@ public class JanelaPrincipal extends JFrame {
     ), a -> a.encerrado() ? new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO}
             : new Color[]{Cores.ALARME_FUNDO, Cores.ALARME_TEXTO});
 
-    // Rodapé: emissores e contadores
-    private final PainelTabela<Emissor> painelEmissores = new PainelTabela<>("Emissores", List.of(
+    // Rodapé: emissores (com qualidade temporal), tarefas e latências
+    private final PainelTabela<Emissor> painelEmissores = new PainelTabela<>(null, List.of(
             new TabelaLinhas.Coluna<>("Módulo", Emissor::modulo),
             new TabelaLinhas.Coluna<>("Id", Emissor::idOrigem),
             new TabelaLinhas.Coluna<>("Situação", e -> e.conectado() ? "conectado"
                     : "DESCONECTADO desde " + Formatos.hora(e.ultimoRecebimento())),
+            new TabelaLinhas.Coluna<>("Idade", e -> Formatos.idade(e.idadeMs())),
             new TabelaLinhas.Coluna<>("Último seq", Emissor::ultimoSeq),
-            new TabelaLinhas.Coluna<>("Perdidos", Emissor::perdidos),
-            new TabelaLinhas.Coluna<>("Duplicados", Emissor::duplicados)
-    ), e -> e.conectado() ? null : new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO});
+            new TabelaLinhas.Coluna<>("Perdidos (rede)", Emissor::perdidos),
+            new TabelaLinhas.Coluna<>("Descart. fila", Emissor::descartadosFila),
+            new TabelaLinhas.Coluna<>("Duplicados", Emissor::duplicados),
+            new TabelaLinhas.Coluna<>("Δ relógio (ms)", e -> e.offsetMs() == null ? "-"
+                    : e.offsetMs() + (e.offsetAlto() ? "  VERIFICAR NTP" : "")),
+            new TabelaLinhas.Coluna<>("Intervalo 99/1 méd/máx (ms)", e -> Double.isNaN(e.intervaloMedioMs()) ? "-"
+                    : String.format(Locale.ROOT, "%.1f / %.1f", e.intervaloMedioMs(), e.intervaloMaxMs())),
+            new TabelaLinhas.Coluna<>("Jitter σ (ms)", e -> Double.isNaN(e.jitterMs()) ? "-"
+                    : String.format(Locale.ROOT, "%.2f", e.jitterMs()))
+    ), e -> !e.conectado() ? new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO}
+            : e.offsetAlto() || e.intervaloAlto() ? new Color[]{Cores.ATENCAO_FUNDO, Cores.ATENCAO_TEXTO} : null);
+
+    private final PainelTabela<Metricas.LinhaTarefa> painelTarefas = new PainelTabela<>(null, List.of(
+            new TabelaLinhas.Coluna<>("Tarefa", Metricas.LinhaTarefa::nome),
+            new TabelaLinhas.Coluna<>("Ativação", Metricas.LinhaTarefa::ativacao),
+            new TabelaLinhas.Coluna<>("T (ms)", t -> Formatos.ms(t.periodoMs())),
+            new TabelaLinhas.Coluna<>("D (ms)", t -> Formatos.ms(t.deadlineMs())),
+            new TabelaLinhas.Coluna<>("Prio", Metricas.LinhaTarefa::prioridade),
+            new TabelaLinhas.Coluna<>("C médio (µs)", t -> String.format(Locale.ROOT, "%.1f", t.cMedioUs())),
+            new TabelaLinhas.Coluna<>("C p99 (µs)", Metricas.LinhaTarefa::cP99Us),
+            new TabelaLinhas.Coluna<>("C máx (µs)", Metricas.LinhaTarefa::cMaxUs),
+            new TabelaLinhas.Coluna<>("R máx (µs)", Metricas.LinhaTarefa::rMaxUs),
+            new TabelaLinhas.Coluna<>("Taxa máx (/s)", Metricas.LinhaTarefa::taxaMax),
+            new TabelaLinhas.Coluna<>("U = Cmáx/T", t -> String.format(Locale.ROOT, "%.4f", t.utilizacao())),
+            new TabelaLinhas.Coluna<>("R > D", Metricas.LinhaTarefa::acimaDoDeadline)
+    ), t -> t.acimaDoDeadline() > 0 ? new Color[]{Cores.ATENCAO_FUNDO, Cores.ATENCAO_TEXTO} : null);
+
+    private final PainelTabela<Metricas.LinhaLatencia> painelLatencias = new PainelTabela<>(null, List.of(
+            new TabelaLinhas.Coluna<>("Grandeza", Metricas.LinhaLatencia::nome),
+            new TabelaLinhas.Coluna<>("n", l -> l.resumo().n()),
+            new TabelaLinhas.Coluna<>("Média (ms)", l -> String.format(Locale.ROOT, "%.2f", l.resumo().mediaMs())),
+            new TabelaLinhas.Coluna<>("p95 (ms)", l -> String.format(Locale.ROOT, "%.2f", l.resumo().p95Ms())),
+            new TabelaLinhas.Coluna<>("p99 (ms)", l -> String.format(Locale.ROOT, "%.2f", l.resumo().p99Ms())),
+            new TabelaLinhas.Coluna<>("Máx (ms)", l -> String.format(Locale.ROOT, "%.2f", l.resumo().maxMs())),
+            new TabelaLinhas.Coluna<>("Meta (ms)", l -> Formatos.ms(l.limiteMs())),
+            new TabelaLinhas.Coluna<>("Acima da meta", l -> l.resumo().acimaDoLimite())
+    ), l -> l.resumo().acimaDoLimite() > 0 ? new Color[]{Cores.ATENCAO_FUNDO, Cores.ATENCAO_TEXTO} : null);
+
+    private final JLabel lblTempoReal = new JLabel(" ");
     private final JLabel lblContadores = new JLabel();
 
     private final Timer timer = new Timer(TIQUE_MS, e -> atualizar());
 
-    public JanelaPrincipal(Modelo modelo, ContadorErros erros, BlockingQueue<?> fila, Controlador controlador,
-                           GerenciadorComandos comandos, GerenciadorParametros parametros, Metricas metricas) {
+    public JanelaPrincipal(Modelo modelo, ContadorErros erros, FilaDupla fila, Controlador controlador,
+                           GerenciadorComandos comandos, GerenciadorParametros parametros, Metricas metricas,
+                           Watchdog watchdog) {
         super("Supervisório - Módulo 3");
         this.modelo = modelo;
         this.erros = erros;
         this.fila = fila;
-        this.capacidadeFila = fila.size() + fila.remainingCapacity();
         this.controlador = controlador;
         this.parametros = parametros;
         this.metricas = metricas;
+        this.watchdog = watchdog;
         this.painelChaves = new PainelChaves(comandos);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -127,12 +176,22 @@ public class JanelaPrincipal extends JFrame {
         add(criarBarraControle(), BorderLayout.NORTH);
         add(criarCentro(), BorderLayout.CENTER);
         add(criarRodape(), BorderLayout.SOUTH);
-        setSize(1300, 850);
+        setSize(1400, 900);
         setLocationRelativeTo(null);
     }
 
     private JPanel criarBarraControle() {
+        JPanel topo = new JPanel(new BorderLayout());
+        faixaWatchdog.setOpaque(true);
+        faixaWatchdog.setBackground(Cores.ALARME_TEXTO);
+        faixaWatchdog.setForeground(Color.WHITE);
+        faixaWatchdog.setFont(faixaWatchdog.getFont().deriveFont(Font.BOLD, 15f));
+        faixaWatchdog.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        faixaWatchdog.setVisible(false);
+        topo.add(faixaWatchdog, BorderLayout.SOUTH);
+
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        topo.add(barra, BorderLayout.CENTER);
         barra.setBorder(BorderFactory.createTitledBorder("(1) Controle"));
         // Habilitados a cada tique conforme o estado do Controlador (etapa 11).
         btnIniciar.addActionListener(e -> controlador.iniciar());
@@ -142,7 +201,7 @@ public class JanelaPrincipal extends JFrame {
         barra.add(btnParar);
         barra.add(new JLabel("   Estado:"));
         barra.add(lblEstado);
-        return barra;
+        return topo;
     }
 
     private JPanel criarCentro() {
@@ -187,9 +246,16 @@ public class JanelaPrincipal extends JFrame {
 
     private JPanel criarRodape() {
         JPanel rodape = new JPanel(new BorderLayout());
-        painelEmissores.setPreferredSize(new Dimension(100, 150));
-        rodape.add(painelEmissores, BorderLayout.CENTER);
-        rodape.add(lblContadores, BorderLayout.SOUTH);
+        JTabbedPane abas = new JTabbedPane();
+        abas.addTab("Emissores", painelEmissores);
+        abas.addTab("Tarefas (tempo real)", painelTarefas);
+        abas.addTab("Latências", painelLatencias);
+        abas.setPreferredSize(new Dimension(100, 210));
+        rodape.add(abas, BorderLayout.CENTER);
+        JPanel linhas = new JPanel(new GridLayout(2, 1));
+        linhas.add(lblTempoReal);
+        linhas.add(lblContadores);
+        rodape.add(linhas, BorderLayout.SOUTH);
         return rodape;
     }
 
@@ -198,8 +264,22 @@ public class JanelaPrincipal extends JFrame {
         timer.start();
     }
 
-    // Chamado pelo Timer, na thread da interface (TR-03, Quadro 3.4.1.5).
+    // Chamado pelo Timer, na thread da interface (TR-03, Quadro 3.4.1.5). Tarefa τ3.
     private void atualizar() {
+        long t0 = Tarefas.TIQUE.inicio();
+        if (ultimoTiqueNs != 0) {
+            Latencias.PERIODO_TIQUE.registrarNs(t0 - ultimoTiqueNs); // período real (jitter de liberação)
+        }
+        ultimoTiqueNs = t0;
+        watchdog.batimentoTela();
+        try {
+            atualizarTela();
+        } finally {
+            Tarefas.TIQUE.fim(t0);
+        }
+    }
+
+    private void atualizarTela() {
         Controlador.Estado estado = controlador.estado();
         boolean monitorando = estado == Controlador.Estado.MONITORANDO;
         lblEstado.setText(estado.texto);
@@ -215,21 +295,30 @@ public class JanelaPrincipal extends JFrame {
         Retrato r = modelo.retrato(mu, JANELAS_MS[seletorJanela.getSelectedIndex()]);
 
         atualizarSeletor(r.mus());
-        grafico.definir(r.serie());
-        lblSerie.setText(Formatos.resumoSerie(r.serie()));
+        // Eventos de proteção do MU mostrado viram marcas no gráfico, no instante da causa (ts).
+        List<GraficoCorrente.Marca> marcas = new ArrayList<>();
+        if (r.serie() != null) {
+            for (EventoProtecao ev : r.eventos()) {
+                if (ev.idMU() == r.serie().idMU()) {
+                    marcas.add(new GraficoCorrente.Marca(ev.tsCausa(), "F" + ev.funcao()));
+                }
+            }
+        }
+        grafico.definir(r.serie(), marcas);
+        lblSerie.setText(Formatos.resumoSerie(r.serie(), r.instante()));
         btnParametrizar.setEnabled(seletorMU.getSelectedItem() != null && monitorando);
 
         // Ativos/abertos primeiro; dentro de cada grupo, o mais recente primeiro.
         List<EventoProtecao> eventos = new ArrayList<>(r.eventos());
         eventos.sort(Comparator.comparing(EventoProtecao::ativo).reversed()
-                .thenComparing(Comparator.comparingLong(EventoProtecao::tsInicio).reversed()));
+                .thenComparing(Comparator.comparingLong(EventoProtecao::tsCausa).reversed()));
         painelEventos.atualizar(eventos);
 
         List<CondicaoAtendida> condicoes = new ArrayList<>(r.condicoes());
         condicoes.sort(Comparator.comparingLong(CondicaoAtendida::ts).reversed());
         painelCondicoes.atualizar(condicoes);
 
-        painelChaves.atualizar(r.chaves(), monitorando);
+        painelChaves.atualizar(r.chaves(), monitorando, r.instanteNs());
 
         List<AlarmeCep> alarmes = new ArrayList<>(r.alarmes());
         alarmes.sort(Comparator.comparing(AlarmeCep::encerrado)
@@ -238,13 +327,42 @@ public class JanelaPrincipal extends JFrame {
 
         painelEmissores.atualizar(r.emissores());
 
+        Metricas.Painel p = metricas.painel();
+        painelTarefas.atualizar(p.tarefas());
+        painelLatencias.atualizar(p.latencias());
+        Histograma.Resumo tela = Latencias.TELA.acumulado();
+        Histograma.Resumo fim = Latencias.FIM_A_FIM.acumulado();
+        lblTempoReal.setText(String.format(Locale.ROOT,
+                "  Até a tela: p99 %.1f ms (máx %.1f)   |   Fim a fim: p99 %.1f ms   |   U = Σ Cmáx/T = %.3f   |   "
+                        + "Pior pausa GC: %.0f ms   |   Reinícios do modelo: %d   |   Pior trava da tela: %d ms",
+                tela.p99Ms(), tela.maxMs(), fim.p99Ms(), p.utilizacaoTotal(), Latencias.PAUSA_GC.acumulado().maxMs(),
+                watchdog.reinicios(), watchdog.piorTravaTelaMs()));
         lblContadores.setText(String.format(
-                "  Inválidos: %d   |   Descartados por fila cheia: %d   |   Fila: %d/%d   |   Tipos ignorados: %d",
-                erros.invalidos(), erros.descartadosFilaCheia(), fila.size(), capacidadeFila, r.ignorados()));
+                "  Fila eventos: %d/%d   |   Fila medidas: %d/%d   |   Medidas descartadas: %d   |   "
+                        + "Eventos descartados: %d   |   Inválidos: %d   |   Tipos ignorados: %d",
+                fila.tamanhoEventos(), fila.capacidadeEventos(), fila.tamanhoMedidas(), fila.capacidadeMedidas(),
+                erros.medidasDescartadas(), erros.eventosDescartados(), erros.invalidos(), r.ignorados()));
 
-        // RNF01: atraso do pacote mais antigo deste tique até aqui.
-        if (r.recebidoMaisAntigo() > 0) {
-            metricas.atraso(System.currentTimeMillis() - r.recebidoMaisAntigo());
+        atualizarFaixaWatchdog();
+
+        // RNF01: atraso do pacote mais antigo deste tique até aqui (local e fim a fim).
+        if (r.recebidoNsMaisAntigo() > 0) {
+            Latencias.TELA.registrarNs(System.nanoTime() - r.recebidoNsMaisAntigo());
+            Latencias.FIM_A_FIM.registrarMs(System.currentTimeMillis() - r.tsMaisAntigo());
+        }
+    }
+
+    // Faixa vermelha enquanto o watchdog diz que os dados estão congelados.
+    private void atualizarFaixaWatchdog() {
+        Watchdog.Situacao sit = watchdog.situacao();
+        boolean mostrar = sit != Watchdog.Situacao.OK;
+        if (mostrar) {
+            faixaWatchdog.setText("DADOS CONGELADOS desde " + Formatos.hora(watchdog.desdeMs()) + ": "
+                    + watchdog.motivo() + ". Os valores na tela podem estar desatualizados.");
+        }
+        if (faixaWatchdog.isVisible() != mostrar) {
+            faixaWatchdog.setVisible(mostrar);
+            revalidate();
         }
     }
 

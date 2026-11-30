@@ -8,13 +8,14 @@
 #   make teste-comandos   falsos M6/M1/M4 que respondem comandos (Ctrl+C sai)
 #   make teste-carga      10 MUs na 5300 por 60 s (DUR=10 para encurtar)
 #   make teste-todos      roteiro e depois carga, em sequência
+#   make teste-rt         carga + proteção + chave respondendo (medição de tempo real)
 
 PY    ?= python3
 HOST  ?= localhost
 PORTA ?= 5300
 DUR   ?= 60
 
-.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos
+.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos teste-rt
 
 teste help:
 	@echo "Testes (rode antes 'make iniciar' na raiz, em outro terminal):"
@@ -27,6 +28,10 @@ teste help:
 	@echo "                        Use com HOST_MU=localhost HOST_CHAVES=localhost (padrão)."
 	@echo "  make teste-carga      RNF02: 10 MUs, MU 1 em evento a cada 1 ms, por DUR s"
 	@echo "  make teste-todos      teste-roteiro e depois teste-carga"
+	@echo "  make teste-rt         medição de tempo real por DUR s: 10 MUs (MU 1 a 1 ms), 101/1 a cada"
+	@echo "                        3 s, chave 3 respondendo 102/11. Abra o supervisório antes com"
+	@echo "                        make iniciar-rt EXTRA=-Dsctr.teste.comandos=1000"
+	@echo "                        No fim, o relatório fica em logs/tempo-real.md"
 	@echo ""
 	@echo "Variáveis: HOST=$(HOST) PORTA=$(PORTA) DUR=$(DUR) PY=$(PY)"
 	@echo "Exemplo: make teste-carga DUR=10"
@@ -50,3 +55,7 @@ teste-todos: teste-roteiro
 	@echo "Aguardando 5 s antes da carga..."
 	@sleep 5
 	$(MAKE) teste-carga
+
+# Medição de tempo real (TR-03): carga + eventos + comandos. Não precisa do checar: espera a porta.
+teste-rt:
+	$(PY) carga_rt.py $(DUR) $(HOST)

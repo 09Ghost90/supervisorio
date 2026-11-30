@@ -1,5 +1,7 @@
 package br.ufu.sctr.rede;
 
+import br.ufu.sctr.tempo.Prioridades;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -30,11 +32,8 @@ public class GerenciadorParametros {
     private final Map<Integer, ConexaoCliente> conexoes = new ConcurrentHashMap<>();
     private final Map<Integer, Requisicao> requisicoes = new ConcurrentHashMap<>();
     private final AtomicInteger contador = new AtomicInteger();
-    private final ScheduledExecutorService agenda = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "parametros");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ScheduledExecutorService agenda = Executors.newSingleThreadScheduledExecutor(
+            r -> Prioridades.thread(r, "parametros", Prioridades.CLIENTES));
 
     // Host do MU: -Dsctr.hostMU.<idMU>=..., senão -Dsctr.hostMU=..., senão localhost.
     private static String host(int idMU) {
