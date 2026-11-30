@@ -38,7 +38,10 @@ public class GraficoCorrente extends JPanel {
     private static final Color GRADE = new Color(0xe6e5e0);
     private static final Color TEXTO = new Color(0x1f1e1d);
     private static final Color TEXTO_FRACO = new Color(0x6b6a65);
-    private static final Color FAIXA_EVENTO = new Color(227, 73, 72, 40);
+    // Modo evento: uma faixa estreita na base do gráfico, em âmbar (ISA-101: o fundo fica neutro e
+    // a cor marca só o trecho anormal, sem cobrir as curvas).
+    private static final Color FAIXA_EVENTO = new Color(0xD99A00);
+    private static final int ALTURA_FAIXA = 6;
     private static final Color[] CORES = {new Color(0x2a78d6), new Color(0xeb6834), new Color(0x1baf7a)};
     private static final String[] NOMES = {"ia", "ib", "ic"};
 
@@ -200,7 +203,7 @@ public class GraficoCorrente extends JPanel {
         g.setStroke(new BasicStroke(1f));
     }
 
-    // Fundo avermelhado onde as medidas vieram de 99/2 (MU em modo evento).
+    // Faixa âmbar na base onde as medidas vieram de 99/2 (MU em modo evento).
     private boolean desenharFaixasDeEvento(Graphics2D g, Serie s) {
         boolean achou = false;
         g.setColor(FAIXA_EVENTO);
@@ -216,7 +219,7 @@ public class GraficoCorrente extends JPanel {
             }
             int x1 = (int) x(s, s.ts()[i]);
             int x2 = (int) Math.ceil(x(s, s.ts()[fim]));
-            g.fillRect(x1 - 1, TOPO, Math.max(3, x2 - x1 + 2), altura);
+            g.fillRect(x1 - 1, TOPO + altura - ALTURA_FAIXA, Math.max(3, x2 - x1 + 2), ALTURA_FAIXA);
             achou = true;
             i = fim + 1;
         }
@@ -285,8 +288,8 @@ public class GraficoCorrente extends JPanel {
             g.setColor(TEXTO);
             g.drawString(texto, px, 18);
             px -= 18;
-            g.setColor(new Color(227, 73, 72, 110));
-            g.fillRect(px, 8, 12, 12);
+            g.setColor(FAIXA_EVENTO);
+            g.fillRect(px, 11, 12, ALTURA_FAIXA);
         }
     }
 
