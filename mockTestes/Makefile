@@ -15,7 +15,7 @@ HOST  ?= localhost
 PORTA ?= 5300
 DUR   ?= 60
 
-.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos teste-rt
+.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos
 
 teste help:
 	@echo "Testes (rode antes 'make iniciar' na raiz, em outro terminal):"
@@ -32,6 +32,7 @@ teste help:
 	@echo "                        3 s, chave 3 respondendo 102/11. Abra o supervisório antes com"
 	@echo "                        make iniciar-rt EXTRA=-Dsctr.teste.comandos=1000"
 	@echo "                        No fim, o relatório fica em logs/tempo-real.md"
+	@echo "  make teste-invalidos  RNF04: 22 pacotes ruins, silêncio de 4 s e linha cortada (MU 9)"
 	@echo ""
 	@echo "Variáveis: HOST=$(HOST) PORTA=$(PORTA) DUR=$(DUR) PY=$(PY)"
 	@echo "Exemplo: make teste-carga DUR=10"
@@ -59,3 +60,7 @@ teste-todos: teste-roteiro
 # Medição de tempo real (TR-03): carga + eventos + comandos. Não precisa do checar: espera a porta.
 teste-rt:
 	$(PY) carga_rt.py $(DUR) $(HOST)
+
+# Robustez (RNF04): 22 pacotes ruins intercalados com válidos, silêncio de 4 s e linha cortada.
+teste-invalidos: checar
+	$(PY) invalidos.py --host $(HOST) --porta $(PORTA)

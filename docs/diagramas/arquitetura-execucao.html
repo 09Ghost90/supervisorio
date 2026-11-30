@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:"DejaVu Sans",Arial,sans-serif}
+text{font-size:13px;fill:#1f1e1d}
+.t{font-size:14px;font-weight:600}.q{fill:#6b6a65;font-size:11.5px}
+.box{fill:#fff;stroke:#8a8983;stroke-width:1.25}
+.thr{fill:#eef4fb;stroke:#2a78d6;stroke-width:1.5}
+.edt{fill:#f3f0fa;stroke:#7a5cc4;stroke-width:1.5}
+.sup{fill:#fdf1e6;stroke:#d9822b;stroke-width:1.5}
+.fila{fill:#fff;stroke:#1f1e1d;stroke-width:1.25}
+.ln{stroke:#6b6a65;stroke-width:1.3;fill:none;marker-end:url(#a)}
+.dash{stroke:#d9822b;stroke-width:1.3;fill:none;stroke-dasharray:5 4;marker-end:url(#o)}
+</style></head><body>
+<svg width="1100" height="640" viewBox="0 0 1100 640">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6a65"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9822b"/></marker></defs>
+<text x="20" y="30" class="t" style="font-size:17px">Arquitetura de execução do Módulo 3: threads, filas e prioridades</text>
+<text x="20" y="50" class="q">τn = tarefa do modelo de tarefas · P = prioridade Java (10 = mais alta) · seta laranja tracejada = supervisão do watchdog</text>
+
+<!-- emissores -->
+<rect x="20" y="80" width="150" height="250" rx="8" class="box"/>
+<text x="95" y="102" text-anchor="middle" class="t">Outros módulos</text>
+<text x="34" y="128">M1: 10 MUs</text><text x="34" y="146" class="q">99/1 a cada 100 ms</text><text x="34" y="162" class="q">99/2 a cada 1 ms</text>
+<text x="34" y="188">M2: 101/1, 101/2</text><text x="34" y="212">M4: 104/1</text><text x="34" y="236">M5a: 103/2</text>
+<text x="34" y="260">M6: 102/1, 102/11</text><text x="34" y="282" class="q">uma conexão TCP</text><text x="34" y="298" class="q">por emissor,</text><text x="34" y="314" class="q">porta 5300</text>
+
+<!-- leitura -->
+<rect x="210" y="80" width="210" height="150" rx="8" class="thr"/>
+<text x="315" y="102" text-anchor="middle" class="t">τ1 Leitura × N (P 9)</text>
+<text x="224" y="126">uma thread por conexão:</text>
+<text x="224" y="146" class="q">lê a linha, valida o JSON,</text>
+<text x="224" y="162" class="q">confere seq (perdido, duplicado),</text>
+<text x="224" y="178" class="q">offset de relógio e jitter</text>
+<text x="224" y="194" class="q">(RegistroEmissores)</text>
+<text x="224" y="216" class="q">C p99 0,07 ms</text>
+
+<!-- filas -->
+<rect x="460" y="80" width="170" height="64" rx="6" class="fila"/>
+<text x="545" y="102" text-anchor="middle" class="t">Fila de EVENTOS</text>
+<text x="545" y="120" text-anchor="middle" class="q">256 · lida primeiro</text>
+<text x="545" y="136" text-anchor="middle" class="q">nunca descarta</text>
+<rect x="460" y="166" width="170" height="64" rx="6" class="fila"/>
+<text x="545" y="188" text-anchor="middle" class="t">Fila de MEDIDAS</text>
+<text x="545" y="206" text-anchor="middle" class="q">128 (≈116 ms de dado)</text>
+<text x="545" y="222" text-anchor="middle" class="q">descarta a mais antiga</text>
+
+<!-- modelo -->
+<rect x="670" y="80" width="190" height="150" rx="8" class="thr"/>
+<text x="765" y="102" text-anchor="middle" class="t">τ2 Modelo (P 9)</text>
+<text x="684" y="126">thread única, dona</text>
+<text x="684" y="144">do estado:</text>
+<text x="684" y="166" class="q">buffers por MU (60.000),</text>
+<text x="684" y="182" class="q">eventos, chaves, alarmes,</text>
+<text x="684" y="198" class="q">emissores</text>
+<text x="684" y="216" class="q">C p99 0,02 ms</text>
+
+<!-- tela -->
+<rect x="900" y="80" width="180" height="150" rx="8" class="edt"/>
+<text x="990" y="102" text-anchor="middle" class="t">Tela (EDT, P 5)</text>
+<text x="914" y="126">τ3 Tique a cada 50 ms:</text>
+<text x="914" y="144" class="q">pega o retrato imutável</text>
+<text x="914" y="160" class="q">e atualiza as tabelas</text>
+<text x="914" y="184">τ4 Desenho:</text>
+<text x="914" y="202" class="q">mín/máx por coluna</text>
+<text x="914" y="218" class="q">C médio 1,8 ms</text>
+
+<path class="ln" d="M170 155H208"/>
+<path class="ln" d="M420 112H458"/><path class="ln" d="M420 198H458"/>
+<path class="ln" d="M630 112H668"/><path class="ln" d="M630 198H668"/>
+<path class="ln" d="M860 155H898"/>
+
+<!-- comandos e clientes -->
+<rect x="670" y="300" width="190" height="110" rx="8" class="thr"/>
+<text x="765" y="322" text-anchor="middle" class="t">τ5 Comandos (P 8)</text>
+<text x="684" y="346" class="q">102/10 à chave, reenvio</text>
+<text x="684" y="362" class="q">a cada 50 ms, até 3 envios;</text>
+<text x="684" y="378" class="q">100/11 aos MUs</text>
+<text x="684" y="398" class="q">τ6 heartbeat dos clientes</text>
+<rect x="900" y="300" width="180" height="110" rx="8" class="box"/>
+<text x="990" y="322" text-anchor="middle" class="t">Clientes TCP</text>
+<text x="914" y="346">5600: M6 (chaves)</text><text x="914" y="368">5100: M1 (MUs)</text>
+<text x="914" y="392" class="q">reconecta a cada 500 ms</text>
+<path class="ln" d="M990 298V232"/><text x="996" y="270" class="q">operador clica</text>
+<path class="ln" d="M860 355H898"/>
+<path class="ln" d="M765 232V298"/>
+<text x="771" y="270" class="q">102/11 e 100/12 confirmam</text>
+
+<!-- watchdog -->
+<rect x="210" y="300" width="210" height="126" rx="8" class="sup"/>
+<text x="315" y="322" text-anchor="middle" class="t">τ7 Watchdog (P 10)</text>
+<text x="224" y="346" class="q">a cada 500 ms confere o</text>
+<text x="224" y="362" class="q">batimento do modelo (1 s) e da</text>
+<text x="224" y="378" class="q">tela (200 ms); reinicia o modelo</text>
+<text x="224" y="394" class="q">até 5 vezes; mostra a faixa</text><text x="224" y="410" class="q">DADOS CONGELADOS</text>
+<path class="dash" d="M420 340H560V250Q560 240 600 240H740V232"/>
+<path class="dash" d="M420 380H585V258Q585 250 620 250H980V232"/>
+
+<!-- metricas e log -->
+<rect x="210" y="450" width="210" height="90" rx="8" class="box"/>
+<text x="315" y="472" text-anchor="middle" class="t">τ8 Métricas (P 2)</text>
+<text x="224" y="496" class="q">a cada 100 ms, 1 s e 10 s:</text>
+<text x="224" y="512" class="q">filas, latências p95/p99, C, R, U</text>
+<text x="224" y="528" class="q">→ logs/tempo-real.md</text>
+<rect x="460" y="450" width="170" height="90" rx="8" class="box"/>
+<text x="545" y="472" text-anchor="middle" class="t">Log (P 1)</text>
+<text x="474" y="496" class="q">fila de 10.000 mensagens,</text>
+<text x="474" y="512" class="q">grava no disco sem travar</text>
+<text x="474" y="528" class="q">quem registrou</text>
+<rect x="670" y="450" width="410" height="90" rx="8" class="box"/>
+<text x="875" y="472" text-anchor="middle" class="t">JVM</text>
+<text x="684" y="496" class="q">ZGC geracional, heap fixo de 512 MB pré-alocado (AlwaysPreTouch)</text>
+<text x="684" y="512" class="q">pausas medidas abaixo de 1 ms (logs/gc.log)</text>
+<text x="684" y="528" class="q">monitor de GC por JMX alimenta a estatística de pausas</text>
+
+<text x="20" y="580" class="q">Fluxo de um pacote: socket → τ1 → fila (eventos têm prioridade) → τ2 → retrato → τ3/τ4. Medido: p99 de 52 ms do ts até a tela (meta 200 ms).</text>
+<text x="20" y="600" class="q">Prioridade por deadline monotônico: menor deadline, maior prioridade; o watchdog fica acima de todos.</text>
+</svg></body></html>
