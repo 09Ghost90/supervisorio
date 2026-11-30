@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:"DejaVu Sans",Arial,sans-serif}
+text{font-size:13px;fill:#1f1e1d}
+.t{font-size:14px;font-weight:600}.q{fill:#6b6a65;font-size:11.5px}
+.box{fill:#fff;stroke:#8a8983;stroke-width:1.25}
+.thr{fill:#eef4fb;stroke:#2a78d6;stroke-width:1.5}
+.edt{fill:#f3f0fa;stroke:#7a5cc4;stroke-width:1.5}
+.sup{fill:#fdf1e6;stroke:#d9822b;stroke-width:1.5}
+.fila{fill:#fff;stroke:#1f1e1d;stroke-width:1.25}
+.ln{stroke:#6b6a65;stroke-width:1.3;fill:none;marker-end:url(#a)}
+.dash{stroke:#d9822b;stroke-width:1.3;fill:none;stroke-dasharray:5 4;marker-end:url(#o)}
+.t{font-size:13px}</style></head><body>
+<svg width="700" height="285" viewBox="0 0 700 285"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6a65"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9822b"/></marker></defs>
+<text x="20" y="30" class="t" style="font-size:15.5px">Um 99/2 chega ao pixel em até 185 ms no pior caso; meta 200 ms</text>
+<text x="20" y="50" class="q">Orçamento de cada etapa com os piores valores medidos e os limites de projeto (teste T4)</text>
+<rect x="20" y="75" width="150" height="60" rx="8" class="box"/><text x="95.0" y="101" text-anchor="middle" class="t">Rede: MU → 5300</text><text x="95.0" y="121" text-anchor="middle" class="q" style="font-size:11px">≈ 2 ms (LAN)</text>
+<rect x="190" y="75" width="150" height="60" rx="8" class="box"/><text x="265.0" y="101" text-anchor="middle" class="t">Leitura τ1</text><text x="265.0" y="121" text-anchor="middle" class="q" style="font-size:11px">C máx 0,24 ms</text>
+<path d="M170 105L188 105" class="ln"/>
+<rect x="360" y="75" width="150" height="60" rx="8" class="box"/><text x="435.0" y="101" text-anchor="middle" class="t">Fila de medidas</text><text x="435.0" y="121" text-anchor="middle" class="q" style="font-size:11px">≤ 120 ms (limite)</text>
+<path d="M340 105L358 105" class="ln"/>
+<rect x="530" y="75" width="150" height="60" rx="8" class="box"/><text x="605.0" y="101" text-anchor="middle" class="t">Modelo τ2</text><text x="605.0" y="121" text-anchor="middle" class="q" style="font-size:11px">C máx 0,29 ms</text>
+<path d="M510 105L528 105" class="ln"/>
+<path d="M605 135L605 166" class="ln"/>
+<rect x="530" y="168" width="150" height="60" rx="8" class="box"/><text x="605.0" y="194" text-anchor="middle" class="t">Espera do tique</text><text x="605.0" y="214" text-anchor="middle" class="q" style="font-size:11px">≤ 50 ms (T = 50 ms)</text>
+<rect x="360" y="168" width="150" height="60" rx="8" class="box"/><text x="435.0" y="194" text-anchor="middle" class="t">Tique τ3</text><text x="435.0" y="214" text-anchor="middle" class="q" style="font-size:11px">C máx 4,8 ms</text>
+<path d="M530 198L512 198" class="ln"/>
+<rect x="190" y="168" width="150" height="60" rx="8" class="box"/><text x="265.0" y="194" text-anchor="middle" class="t">Desenho τ4</text><text x="265.0" y="214" text-anchor="middle" class="q" style="font-size:11px">C máx 7,3 ms</text>
+<path d="M360 198L342 198" class="ln"/>
+<rect x="20" y="168" width="150" height="60" rx="8" style="fill:#e8f0fb;stroke:#2a78d6;stroke-width:2"/><text x="95" y="190" text-anchor="middle" class="t">Pixel na tela</text><text x="95" y="208" text-anchor="middle" style="font-size:11px">soma ≤ 185 ms</text><text x="95" y="223" text-anchor="middle" class="q" style="font-size:11px">meta 200 ms</text>
+<path d="M190 198L172 198" class="ln"/>
+<text x="20" y="262" class="q" style="font-size:11px">Medido a 1.090 pacotes/s: p99 de 53,1 ms, máximo de 106 ms; quase tudo é espera do tique.</text></svg></body></html>

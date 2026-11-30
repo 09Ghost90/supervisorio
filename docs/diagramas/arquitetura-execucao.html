@@ -31,7 +31,7 @@ text{font-size:13px;fill:#1f1e1d}
 <text x="224" y="162" class="q">confere seq (perdido, duplicado),</text>
 <text x="224" y="178" class="q">offset de relógio e jitter</text>
 <text x="224" y="194" class="q">(RegistroEmissores)</text>
-<text x="224" y="216" class="q">C p99 0,07 ms</text>
+<text x="224" y="216" class="q">C p99 0,06 ms</text>
 
 <!-- filas -->
 <rect x="460" y="80" width="170" height="64" rx="6" class="fila"/>
@@ -51,7 +51,7 @@ text{font-size:13px;fill:#1f1e1d}
 <text x="684" y="166" class="q">buffers por MU (60.000),</text>
 <text x="684" y="182" class="q">eventos, chaves, alarmes,</text>
 <text x="684" y="198" class="q">emissores</text>
-<text x="684" y="216" class="q">C p99 0,02 ms</text>
+<text x="684" y="216" class="q">C p99 0,03 ms</text>
 
 <!-- tela -->
 <rect x="900" y="80" width="180" height="150" rx="8" class="edt"/>
@@ -61,7 +61,7 @@ text{font-size:13px;fill:#1f1e1d}
 <text x="914" y="160" class="q">e atualiza as tabelas</text>
 <text x="914" y="184">τ4 Desenho:</text>
 <text x="914" y="202" class="q">mín/máx por coluna</text>
-<text x="914" y="218" class="q">C médio 1,8 ms</text>
+<text x="914" y="218" class="q">C médio 1,9 ms</text>
 
 <path class="ln" d="M170 155H208"/>
 <path class="ln" d="M420 112H458"/><path class="ln" d="M420 198H458"/>
@@ -111,6 +111,6 @@ text{font-size:13px;fill:#1f1e1d}
 <text x="684" y="512" class="q">pausas medidas abaixo de 1 ms (logs/gc.log)</text>
 <text x="684" y="528" class="q">monitor de GC por JMX alimenta a estatística de pausas</text>
 
-<text x="20" y="580" class="q">Fluxo de um pacote: socket → τ1 → fila (eventos têm prioridade) → τ2 → retrato → τ3/τ4. Medido: p99 de 52 ms do ts até a tela (meta 200 ms).</text>
+<text x="20" y="580" class="q">Fluxo de um pacote: socket → τ1 → fila (eventos têm prioridade) → τ2 → retrato → τ3/τ4. Medido no teste T4: p99 de 53 ms do ts até a tela (meta 200 ms).</text>
 <text x="20" y="600" class="q">Prioridade por deadline monotônico: menor deadline, maior prioridade; o watchdog fica acima de todos.</text>
 </svg></body></html>
