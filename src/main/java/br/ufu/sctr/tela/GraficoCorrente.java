@@ -1,6 +1,7 @@
 package br.ufu.sctr.tela;
 
 import br.ufu.sctr.modelo.Serie;
+import br.ufu.sctr.tempo.Tarefas;
 
 import javax.swing.JPanel;
 import java.awt.BasicStroke;
@@ -13,10 +14,23 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Path2D;
+import java.util.List;
 
 // Área 2: gráfico de ia, ib e ic do MU selecionado ao longo do tempo (RF02).
 // Desenha direto no Swing, a partir da Serie que veio no retrato. Passar o mouse mostra os valores.
+// Eventos de proteção (101/1) do MU aparecem como linhas verticais no instante da CAUSA (tsMedida),
+// e não no instante em que o 101/1 chegou: o eixo do gráfico é o tempo dos emissores (ts).
+// O paintComponent é a tarefa τ4 (tempo medido em Tarefas.DESENHO).
 public class GraficoCorrente extends JPanel {
+
+    // Uma marca vertical: instante (ts) e rótulo curto (ex.: "F50").
+    public record Marca(long ts, String rotulo) {
+    }
+
+    private static final Color MARCA = new Color(0xa32d2d);
+    private static final BasicStroke TRACEJADO = new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
+            10f, new float[]{5f, 4f}, 0f);
+    private List<Marca> marcas = List.of();
 
     private static final Color FUNDO = new Color(0xfcfcfb);
     private static final Color GRADE = new Color(0xe6e5e0);
@@ -57,13 +71,23 @@ public class GraficoCorrente extends JPanel {
     }
 
     // Chamado pela tela a cada tique, na thread da interface.
-    public void definir(Serie nova) {
+    public void definir(Serie nova, List<Marca> novasMarcas) {
         serie = nova;
+        marcas = novasMarcas;
         repaint();
     }
 
     @Override
     protected void paintComponent(Graphics g0) {
+        long t0 = Tarefas.DESENHO.inicio();
+        try {
+            pintar(g0);
+        } finally {
+            Tarefas.DESENHO.fim(t0);
+        }
+    }
+
+    private void pintar(Graphics g0) {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -88,6 +112,7 @@ public class GraficoCorrente extends JPanel {
                     g.setColor(CORES[k]);
                     g.draw(linha(s, valores[k]));
                 }
+                desenharMarcas(g, s);
                 g.setClip(null);
                 desenharLegenda(g, s, valores, temEvento);
                 desenharLeituraDoMouse(g, s, valores);
@@ -147,6 +172,20 @@ public class GraficoCorrente extends JPanel {
             g.drawString(rotulo, lx, TOPO + altura + fm.getAscent() + 6);
         }
         g.drawString("Corrente (A)", 6, 18);
+    }
+
+    private void desenharMarcas(Graphics2D g, Serie s) {
+        g.setStroke(TRACEJADO);
+        g.setColor(MARCA);
+        for (Marca m : marcas) {
+            if (m.ts() < s.inicio() || m.ts() > s.fim()) {
+                continue;
+            }
+            int xx = (int) Math.round(x(s, m.ts()));
+            g.drawLine(xx, TOPO, xx, TOPO + altura);
+            g.drawString(m.rotulo(), xx + 3, TOPO + 12);
+        }
+        g.setStroke(new BasicStroke(1f));
     }
 
     // Fundo avermelhado onde as medidas vieram de 99/2 (MU em modo evento).

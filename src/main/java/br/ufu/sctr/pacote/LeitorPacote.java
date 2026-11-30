@@ -10,7 +10,13 @@ public class LeitorPacote {
     // Um único ObjectMapper para o programa todo: é caro de criar e é thread-safe.
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    // Atalho para testes: considera que a linha chegou agora.
     public Pacote ler(String linha) throws PacoteInvalidoException {
+        return ler(linha, System.currentTimeMillis(), System.nanoTime());
+    }
+
+    // recebidoEm/recebidoNs são lidos pela thread de leitura logo depois do readLine().
+    public Pacote ler(String linha, long recebidoEm, long recebidoNs) throws PacoteInvalidoException {
         JsonNode raiz;
         try {
             raiz = MAPPER.readTree(linha);
@@ -29,7 +35,7 @@ public class LeitorPacote {
                 longo(raiz, "seq"),
                 longo(raiz, "ts"));
 
-        return new Pacote(cabecalho, raiz, System.currentTimeMillis());
+        return new Pacote(cabecalho, raiz, recebidoEm, recebidoNs);
     }
 
     // Exception auxiliares lançados quando um campo obrigatório está ausente ou é do tipo errado.

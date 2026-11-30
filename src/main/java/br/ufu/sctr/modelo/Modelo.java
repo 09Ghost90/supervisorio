@@ -4,6 +4,7 @@ import br.ufu.sctr.pacote.Cabecalho;
 import br.ufu.sctr.pacote.Campos;
 import br.ufu.sctr.pacote.Pacote;
 import br.ufu.sctr.pacote.PacoteInvalidoException;
+import br.ufu.sctr.tempo.Latencias;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
@@ -18,12 +19,11 @@ import java.util.logging.Logger;
 // Estado do sistema em memória (TR-03, bloco "Estado do sistema").
 // Só a thread do modelo chama aplicar(); a tela chama retrato(). Os dois são synchronized,
 // então nunca rodam ao mesmo tempo e a tela nunca vê um estado pela metade.
+// Os emissores (seq, conectado, offset, jitter) ficam no RegistroEmissores, atualizado pela
+// leitura antes da fila; o modelo só os copia no retrato.
 public class Modelo {
 
     private static final Logger LOG = Logger.getLogger(Modelo.class.getName());
-
-    // Contrato, seção 3: 3 s sem nenhum pacote = emissor desconectado.
-    public static final long TIMEOUT_EMISSOR_MS = 3000;
 
     // Medidas guardadas por MU, cerca de 2 MB cada. A 1 por 100 ms isso é 100 min;
     // em modo evento (1 por ms), 60 s. O teste de carga confirma o valor (TR-03, pendência do buffer).
@@ -38,46 +38,37 @@ public class Modelo {
     private final Map<String, EventoProtecao> eventos = mapaLimitado(MAX_EVENTOS);
     private final Map<Integer, EstadoChave> chaves = new TreeMap<>();
     private final Map<String, AlarmeCep> alarmes = mapaLimitado(MAX_ALARMES);
-    private final Map<String, EstadoEmissor> emissores = new TreeMap<>();
+    private final RegistroEmissores registro;
+    private long recebidoEmAtual, recebidoNsAtual; // chegada do pacote sendo aplicado
     private final Map<Long, CondicaoAtendida> condicoes = mapaLimitado(MAX_CONDICOES);
     private long contadorCondicoes = 0;
     private long ignorados = 0;
-    private long recebidoMaisAntigo = 0;   // RNF01: pacote mais antigo ainda não visto pela tela
+    private long recebidoNsMaisAntigo = 0; // RNF01: pacote mais antigo ainda não visto pela tela
+    private long tsMaisAntigo = 0;
 
     // Quem enviou comandos (102/10, 100/11) e espera a resposta que chega pela 5300.
     private volatile OuvinteRespostas ouvinte;
 
-    public void setOuvinte(OuvinteRespostas ouvinte) {
-        this.ouvinte = ouvinte;
+    public Modelo(RegistroEmissores registro) {
+        this.registro = registro;
     }
 
-    // Dados internos de um emissor; mutável porque só o modelo mexe nele.
-    private static class EstadoEmissor {
-        final String modulo;
-        final int idOrigem;
-        long ultimoRecebimento;
-        long ultimoSeq = -1;
-        long perdidos;
-        long duplicados;
-
-        EstadoEmissor(String modulo, int idOrigem) {
-            this.modulo = modulo;
-            this.idOrigem = idOrigem;
-        }
+    public void setOuvinte(OuvinteRespostas ouvinte) {
+        this.ouvinte = ouvinte;
     }
 
     // Aplica um pacote ao estado. Lança PacoteInvalidoException se faltar campo obrigatório.
     public synchronized void aplicar(Pacote p) throws PacoteInvalidoException {
         Cabecalho cab = p.cabecalho();
 
-        if (!registrarEmissor(cab, p.recebidoEm())) {
-            return; // duplicado: processa uma única vez (Contrato, seção 8)
+        // Duplicados já foram descartados pela leitura (RegistroEmissores), antes da fila.
+        if (recebidoNsMaisAntigo == 0) {
+            recebidoNsMaisAntigo = p.recebidoNs();
+            tsMaisAntigo = cab.ts();
         }
 
-        if (recebidoMaisAntigo == 0) {
-            recebidoMaisAntigo = p.recebidoEm();
-        }
-
+        recebidoEmAtual = p.recebidoEm();
+        recebidoNsAtual = p.recebidoNs();
         JsonNode c = p.corpo();
         switch (cab.tipo()) {
             case "1/1" -> { } // heartbeat: só atualiza o "visto por último", já feito acima
@@ -93,30 +84,6 @@ public class Modelo {
         }
     }
 
-    // Atualiza o emissor e devolve false se o pacote for repetido.
-    private boolean registrarEmissor(Cabecalho cab, long recebidoEm) {
-        String chave = cab.modulo() + ":" + cab.idOrigem();
-        EstadoEmissor e = emissores.computeIfAbsent(chave,
-                k -> new EstadoEmissor(cab.modulo(), cab.idOrigem()));
-        e.ultimoRecebimento = recebidoEm;
-
-        long seq = cab.seq();
-        if (e.ultimoSeq >= 0) {
-            if (seq == e.ultimoSeq) {
-                e.duplicados++;
-                return false;
-            }
-            if (seq < e.ultimoSeq) {
-                // seq voltou: o emissor reiniciou. Recomeça a contagem a partir daqui.
-                LOG.info("Emissor " + chave + " reiniciou o seq (" + e.ultimoSeq + " -> " + seq + ")");
-            } else if (seq > e.ultimoSeq + 1) {
-                e.perdidos += seq - e.ultimoSeq - 1; // lacuna no seq = pacotes perdidos
-            }
-        }
-        e.ultimoSeq = seq;
-        return true;
-    }
-
     private void aplicarMedida(Cabecalho cab, JsonNode c) throws PacoteInvalidoException {
         int idMU = Campos.inteiro(c, "idMU");
         Medida m = new Medida(cab.ts(),
@@ -127,13 +94,18 @@ public class Modelo {
 
     private void aplicarProtecaoAtuou(Cabecalho cab, JsonNode c) throws PacoteInvalidoException {
         String idEvento = Campos.texto(c, "idEvento");
+        long tsMedida = Campos.longoOpcional(c, "tsMedida", 0);
+        if (tsMedida > 0 && !eventos.containsKey(idEvento)) {
+            // Latência da proteção vista daqui: medida no M1 -> 101/1 chegando no M3.
+            Latencias.PROTECAO.registrarMs(recebidoEmAtual - tsMedida);
+        }
         EventoProtecao ev = new EventoProtecao(idEvento,
                 Campos.inteiro(c, "idMU"),
                 Campos.textoOpcional(c, "idAtivo", "?"),
                 Campos.textoOpcional(c, "funcao", "?"),
                 List.copyOf(Campos.listaTexto(c, "fases")),
                 Campos.numeroOpcional(c, "correnteA", Double.NaN),
-                cab.ts(), 0);
+                cab.ts(), 0, tsMedida);
         eventos.put(idEvento, ev);
     }
 
@@ -155,7 +127,7 @@ public class Modelo {
         String idAtivo = Campos.textoOpcional(c, "idAtivo", anterior != null ? anterior.idAtivo() : "?");
         // modo é da v1.1: se faltar, mantém o anterior (ou NORMAL).
         String modo = Campos.textoOpcional(c, "modo", anterior != null ? anterior.modo() : "NORMAL");
-        chaves.put(idChave, new EstadoChave(idChave, idAtivo, estado, modo, cab.tipo(), cab.ts()));
+        chaves.put(idChave, new EstadoChave(idChave, idAtivo, estado, modo, cab.tipo(), cab.ts(), recebidoNsAtual));
 
         OuvinteRespostas o = ouvinte;
         if (o != null && cab.tipo().equals("102/11")) {
@@ -227,6 +199,7 @@ public class Modelo {
     // Se muDaTela for null ou desconhecido, usa o primeiro MU que tiver medidas.
     public synchronized Retrato retrato(Integer muDaTela, long janelaMs) {
         long agora = System.currentTimeMillis();
+        long agoraNs = System.nanoTime();
 
         Serie serie = null;
         if (!series.isEmpty()) {
@@ -237,28 +210,20 @@ public class Modelo {
             serie = buf.copiarJanela(mu, fim - janelaMs, fim);
         }
 
-        List<Emissor> listaEmissores = new ArrayList<>();
-        for (EstadoEmissor e : emissores.values()) {
-            boolean conectado = agora - e.ultimoRecebimento <= TIMEOUT_EMISSOR_MS;
-            listaEmissores.add(new Emissor(e.modulo, e.idOrigem, e.ultimoRecebimento,
-                    e.ultimoSeq, e.perdidos, e.duplicados, conectado));
-        }
+        List<Emissor> listaEmissores = registro.retrato(agoraNs);
 
-        return new Retrato(agora, List.copyOf(series.keySet()), serie,
+        long recebido = recebidoNsMaisAntigo;
+        long tsAntigo = tsMaisAntigo;
+        recebidoNsMaisAntigo = 0; // só a tela chama retrato(): zera para o próximo tique
+        tsMaisAntigo = 0;
+        return new Retrato(agora, agoraNs, List.copyOf(series.keySet()), serie,
                 List.copyOf(eventos.values()),
                 List.copyOf(chaves.values()),
                 List.copyOf(alarmes.values()),
                 listaEmissores,
                 ignorados,
                 List.copyOf(condicoes.values()),
-                lerEZerarRecebido());
-    }
-
-    // Só a tela pode chamar retrato(), porque ele zera o recebidoMaisAntigo.
-    private long lerEZerarRecebido() {
-        long r = recebidoMaisAntigo;
-        recebidoMaisAntigo = 0;
-        return r;
+                recebido, tsAntigo);
     }
 
     // LinkedHashMap que descarta o item mais antigo quando passa do limite.
