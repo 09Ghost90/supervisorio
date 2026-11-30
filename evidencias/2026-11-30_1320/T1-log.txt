@@ -1,0 +1,33 @@
+2026-11-30 13:20:15.659 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Cycles (concorrente, ignorado)
+2026-11-30 13:20:15.659 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Pauses (pausa, medido)
+2026-11-30 13:20:15.661 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Cycles (concorrente, ignorado)
+2026-11-30 13:20:15.661 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Pauses (pausa, medido)
+2026-11-30 13:20:15.839 INFO [br.ufu.sctr.rede.ServidorTcp] Servidor ouvindo na porta 5300
+2026-11-30 13:20:16.117 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40192
+2026-11-30 13:20:16.118 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40192
+2026-11-30 13:20:16.148 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40196
+2026-11-30 13:20:16.148 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40196
+2026-11-30 13:20:16.150 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40200
+2026-11-30 13:20:16.151 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40208
+2026-11-30 13:20:16.151 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40218
+2026-11-30 13:20:16.152 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40224
+2026-11-30 13:20:16.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40242
+2026-11-30 13:20:16.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40226
+2026-11-30 13:20:16.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40252
+2026-11-30 13:20:16.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40246
+2026-11-30 13:20:16.156 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:40260
+2026-11-30 13:20:19.157 WARNING [br.ufu.sctr.rede.ConexaoLeitura] Pacote inválido #2 de /127.0.0.1:40200: JSON inválido: Unrecognized token 'isto': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false') | linha: isto nao e um JSON
+2026-11-30 13:20:19.158 WARNING [br.ufu.sctr.modelo.ThreadModelo] Pacote inválido #1 (99/1 de 1:1): campo 'ia' ausente ou não é número
+2026-11-30 13:20:25.792 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s (aquecimento do JIT) | Chegada no socket → te: n=103 p99=52.8 max=73.4 ms | Geração (ts) → tela (f: n=103 p99=56.1 max=77.0 ms | Espera na fila de EVEN: n=127 p99=32.9 max=33.9 ms | Espera na fila de MEDI: n=554 p99=3.9 max=14.6 ms | Período real do tique : n=193 p99=55.8 max=58.0 ms | invalidos=2 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=4 medidas=3 | U real=0.000 (Cp99 0.000, Cmax 0.000) | memoria=84 MB
+2026-11-30 13:20:35.785 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=103 p99=50.9 max=51.5 ms | Geração (ts) → tela (f: n=103 p99=51.1 max=52.0 ms | Espera na fila de EVEN: n=128 p99=0.3 max=0.3 ms | Espera na fila de MEDI: n=300 p99=0.7 max=5.4 ms | Período real do tique : n=199 p99=50.6 max=52.2 ms | invalidos=2 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.049 (Cp99 0.109, Cmax 0.218) | memoria=62 MB
+2026-11-30 13:20:38.150 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40200
+2026-11-30 13:20:38.150 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40218
+2026-11-30 13:20:38.151 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40224
+2026-11-30 13:20:38.151 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40208
+2026-11-30 13:20:38.152 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40226
+2026-11-30 13:20:38.152 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40246
+2026-11-30 13:20:38.153 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40242
+2026-11-30 13:20:38.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40252
+2026-11-30 13:20:38.154 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:40260
+2026-11-30 13:20:45.785 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=23 p99=18.1 max=18.1 ms | Geração (ts) → tela (f: n=23 p99=18.0 max=18.0 ms | Espera na fila de EVEN: n=24 p99=0.2 max=0.2 ms | Espera na fila de MEDI: n=69 p99=0.4 max=0.4 ms | Período real do tique : n=199 p99=50.9 max=52.1 ms | invalidos=2 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.060 (Cp99 0.084, Cmax 0.228) | memoria=94 MB
+2026-11-30 13:20:55.785 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=0 p99=0.0 max=0.0 ms | Geração (ts) → tela (f: n=0 p99=0.0 max=0.0 ms | Espera na fila de EVEN: n=0 p99=0.0 max=0.0 ms | Espera na fila de MEDI: n=0 p99=0.0 max=0.0 ms | Período real do tique : n=199 p99=50.5 max=54.0 ms | invalidos=2 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.060 (Cp99 0.092, Cmax 0.297) | memoria=64 MB

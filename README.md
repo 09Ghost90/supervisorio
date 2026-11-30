@@ -54,6 +54,23 @@ Abra o supervisório num terminal e rode o teste em outro. Os scripts ficam em `
 
 Para o `teste-rt`, abra antes com `make iniciar-rt EXTRA=-Dsctr.teste.comandos=1000`, que comanda a chave a cada 1 s.
 
+### Plano de testes automático (T1 a T8)
+
+`make evidencias` roda sozinho os testes T1 a T7 (cerca de 4 min): abre o supervisório do zero para cada teste, roda o cenário, tira um print da tela, fecha e confere o log. `make evidencias LONGO=1` inclui o T8 (10 min de carga, memória). Tudo fica em `evidencias/<data>/`, com o `RESUMO.md` dizendo o que cada teste prova e se passou.
+
+A última execução está em [`evidencias/2026-11-30_1320/RESUMO.md`](evidencias/2026-11-30_1320/RESUMO.md): 8 aprovados, 0 reprovados.
+
+| Teste | Requisitos | Cenário |
+|---|---|---|
+| T1 | RF01 a RF06, RNF04, RNF06 | Roteiro com todos os tipos de pacote e os casos de erro |
+| T2 | RNF04, RF06 | 22 casos de robustez numa conexão, silêncio de 4 s e linha cortada |
+| T3 | RF07, RF08, RF09 | Chave que responde, chave que nunca responde, 104/1 e 100/11 |
+| T4 | RNF01, RNF02, RNF09 | 1.090 pacotes/s por 75 s com curto e comando a cada 1 s |
+| T5 | RNF07, RNF08 | Modelo travado 3 s sob carga |
+| T6 | RNF07 | Thread do modelo morre |
+| T7 | RF06, RNF04 | 13 emissores caem e voltam |
+| T8 | RNF03 | 10 min de carga, memória a cada 10 s |
+
 Testes de falha do próprio supervisório (o watchdog deve agir em até 1 s):
 
 ```
