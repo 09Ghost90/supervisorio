@@ -5,6 +5,7 @@
 #   make run HOST_MU=192.168.43.20 HOST_CHAVES=192.168.43.31
 #   make iniciar HOST_MU=... HOST_CHAVES=...   -> já abre monitorando
 #   make ip                                    -> mostra o IP deste PC no Wi-Fi
+#   make iniciar-rt                            -> java direto, com as opções de tempo real da JVM
 #
 # O supervisório escuta na porta 5300 e é cliente do Módulo 1 (porta 5100)
 # e do Módulo 6 (porta 5600). Os hosts entram como propriedades -D.
@@ -13,18 +14,38 @@ MAIN        ?= br.ufu.sctr.Main
 HOST_MU     ?= localhost
 HOST_CHAVES ?= localhost
 ARGS        ?=
+EXTRA       ?=
 MVN         ?= mvn -q
+
+# Opções de tempo real da JVM (make run-rt / iniciar-rt):
+#  -Xms = -Xmx       heap de tamanho fixo: a JVM não para para crescer ou encolher a memória
+#  -XX:+UseZGC       coletor de lixo com pausas abaixo de 1 ms (o padrão, G1, pausa mais)
+#  -XX:+ZGenerational  modo gerencial do ZGC (Java 21); a partir do Java 23 já é o padrão
+#  -XX:+AlwaysPreTouch toca toda a memória na partida: sem falta de página durante a execução
+#  -Xlog:gc*         registra cada coleta e cada pausa em logs/gc.log (valor exato das pausas)
+# PRIO=1 liga -XX:ThreadPriorityPolicy=1 (prioridades Java viram "nice"; precisa de sudo).
+PRIO        ?= 0
+JVM_RT      ?= -Xms512m -Xmx512m -XX:+UseZGC -XX:+ZGenerational -XX:+AlwaysPreTouch \
+               -Xlog:gc*:file=logs/gc.log:uptime,level,tags:filecount=3,filesize=5m
+ifeq ($(PRIO),1)
+JVM_RT += -XX:ThreadPriorityPolicy=1
+endif
+CP_ARQ      = target/classpath.txt
 
 # exec:java roda dentro da JVM do Maven, então as -D chegam no System.getProperty.
 PROPS = -Dsctr.hostMU=$(HOST_MU) -Dsctr.hostChaves=$(HOST_CHAVES)
 
-.PHONY: help build run iniciar clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos
+.PHONY: help build run iniciar run-rt iniciar-rt classpath clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt
 
 help:
 	@echo "Alvos:"
 	@echo "  make build                 compila (mvn compile)"
 	@echo "  make run                   compila e abre a janela (estado Parado)"
 	@echo "  make iniciar               compila e abre já monitorando (--iniciar)"
+	@echo "  make run-rt                java direto com ZGC, heap fixo e log de GC (tempo real)"
+	@echo "  make iniciar-rt            o mesmo, já monitorando"
+	@echo "                             EXTRA=-Dsctr.teste.comandos=1000 manda comandos de teste"
+	@echo "                             PRIO=1 liga as prioridades de thread (rodar com sudo)"
 	@echo "  make clean                 apaga target/"
 	@echo "  make ip                    mostra o IP deste PC (passe para os colegas)"
 	@echo "  make verificar             mostra que a 5300 está aberta em todas as interfaces"
@@ -41,10 +62,23 @@ build:
 	$(MVN) compile
 
 run: build config
-	$(MVN) $(PROPS) exec:java -Dexec.mainClass=$(MAIN) -Dexec.args="$(ARGS)"
+	$(MVN) $(PROPS) $(EXTRA) exec:java -Dexec.mainClass=$(MAIN) -Dexec.args="$(ARGS)"
 
 iniciar:
 	$(MAKE) run ARGS="--iniciar $(ARGS)"
+
+# Lista os .jar das dependências (Jackson) uma vez, para rodar com java direto, fora do Maven.
+classpath: build
+	@if [ ! -s $(CP_ARQ) ] || [ pom.xml -nt $(CP_ARQ) ]; then \
+		$(MVN) dependency:build-classpath -Dmdep.outputFile=$(CP_ARQ); fi
+
+# Fora do Maven: a JVM do programa é só dele, com as opções de tempo real.
+run-rt: classpath config
+	@mkdir -p logs
+	java $(JVM_RT) $(PROPS) $(EXTRA) -cp target/classes:$$(cat $(CP_ARQ)) $(MAIN) $(ARGS)
+
+iniciar-rt:
+	$(MAKE) run-rt ARGS="--iniciar $(ARGS)"
 
 clean:
 	$(MVN) clean
@@ -62,7 +96,7 @@ ip:
 
 # Testes com módulos falsos: repassa para mockTestes/Makefile.
 # Ex.: make teste, make teste-roteiro, make teste-carga DUR=10
-teste teste-roteiro teste-comandos teste-carga teste-todos:
+teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt:
 	$(MAKE) -C mockTestes $@
 
 # Mostra que a 5300 está aberta em todas as interfaces e testa pelo IP de cada uma.

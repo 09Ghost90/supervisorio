@@ -2,6 +2,7 @@ package br.ufu.sctr.controle;
 
 import br.ufu.sctr.rede.GerenciadorComandos;
 import br.ufu.sctr.rede.ServidorTcp;
+import br.ufu.sctr.tempo.Prioridades;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -79,8 +80,6 @@ public class Controlador {
     }
 
     private static void rodar(String nome, Runnable r) {
-        Thread t = new Thread(r, "controle-" + nome);
-        t.setDaemon(true);
-        t.start();
+        Prioridades.thread(r, "controle-" + nome, Prioridades.CONTROLE).start();
     }
 }
