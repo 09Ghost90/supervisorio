@@ -35,7 +35,7 @@ CP_ARQ      = target/classpath.txt
 # exec:java roda dentro da JVM do Maven, então as -D chegam no System.getProperty.
 PROPS = -Dsctr.hostMU=$(HOST_MU) -Dsctr.hostChaves=$(HOST_CHAVES)
 
-.PHONY: help build run iniciar run-rt iniciar-rt classpath clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt
+.PHONY: help build run iniciar run-rt iniciar-rt classpath clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos evidencias
 
 help:
 	@echo "Alvos:"
@@ -51,6 +51,8 @@ help:
 	@echo "  make verificar             mostra que a 5300 está aberta em todas as interfaces"
 	@echo "  make config                mostra os hosts que serão usados"
 	@echo "  make teste                 lista os testes com módulos falsos (mockTestes)"
+	@echo "  make evidencias            roda o plano de testes T1-T7 sozinho e guarda prints e logs"
+	@echo "                             em evidencias/<data>/RESUMO.md (LONGO=1 inclui T8, 10 min)"
 	@echo ""
 	@echo "Variáveis (padrão localhost):"
 	@echo "  HOST_MU=<ip do Módulo 1, porta 5100>"
@@ -96,7 +98,7 @@ ip:
 
 # Testes com módulos falsos: repassa para mockTestes/Makefile.
 # Ex.: make teste, make teste-roteiro, make teste-carga DUR=10
-teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt:
+teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos:
 	$(MAKE) -C mockTestes $@
 
 # Mostra que a 5300 está aberta em todas as interfaces e testa pelo IP de cada uma.
@@ -111,3 +113,7 @@ verificar:
 	done
 	@echo ""
 	@echo "Firewall: rode 'sudo ufw status' (inactive = desligado)."
+
+# Plano de testes completo e automático (abre e fecha o supervisório sozinho a cada teste).
+evidencias: classpath
+	LONGO=$(or $(LONGO),0) bash mockTestes/evidencias.sh
