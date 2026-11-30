@@ -28,7 +28,8 @@ import java.util.logging.Logger;
 // Host das chaves (porta 5600): -Dsctr.hostChaves=... (padrão localhost).
 // Host dos MUs (porta 5100): -Dsctr.hostMU=... ou -Dsctr.hostMU.<idMU>=... (padrão localhost).
 // Só para testes: -Dsctr.teste.comandos=<ms> manda ABRIR/FECHAR alternados às chaves conectadas
-// a cada <ms> (mede o tempo de resposta do comando sob carga); -Dsctr.teste.falha=travar|morrer.
+// a cada <ms> (mede o tempo de resposta do comando sob carga); -Dsctr.teste.falha=travar|morrer;
+// -Dsctr.teste.parametros=<idMU> manda um 100/11 a esse MU.
 public class Main {
 
     private static final Logger LOG = Logger.getLogger(Main.class.getName());
@@ -88,6 +89,27 @@ public class Main {
         }
 
         iniciarTesteDeComandos(comandos);
+        iniciarTesteDeParametros(parametros);
+    }
+
+    // Só com -Dsctr.teste.parametros=<idMU>: 5 s depois de abrir, manda um 100/11 (intervaloEnvioMs = 100)
+    // ao MU e registra no log a situação 1 s depois (ACEITO, RECUSADO ou SEM_RESPOSTA). Testa o RF08 sem
+    // precisar clicar em "Parametrizar MU".
+    private static void iniciarTesteDeParametros(GerenciadorParametros parametros) {
+        int idMU = Integer.getInteger("sctr.teste.parametros", 0);
+        if (idMU <= 0) {
+            return;
+        }
+        LOG.warning("MODO DE TESTE: 100/11 automático ao MU " + idMU + " em 5 s");
+        var agenda = Executors.newSingleThreadScheduledExecutor(r -> Prioridades.thread(r, "teste-parametros", Prioridades.CONTROLE));
+        agenda.schedule(() -> {
+            int id = parametros.enviar(idMU, "intervaloEnvioMs", 100);
+            agenda.schedule(() -> {
+                GerenciadorParametros.Requisicao r = parametros.requisicao(id);
+                LOG.info("TESTE 100/11 ao MU " + idMU + ": " + (r == null ? "sem registro" : r.situacao()
+                        + " após " + r.envios() + " envio(s)" + (r.motivo().isEmpty() ? "" : " (" + r.motivo() + ")")));
+            }, 1, TimeUnit.SECONDS);
+        }, 5, TimeUnit.SECONDS);
     }
 
     // Só com -Dsctr.teste.comandos=<ms>: alterna ABRIR/FECHAR nas chaves conectadas.

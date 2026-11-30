@@ -123,7 +123,9 @@ public class Metricas {
             t.resposta().fecharJanela();
         }
         Runtime rt = Runtime.getRuntime();
-        sb.append(String.format(Locale.ROOT,  " | filas max: eventos=%d medidas=%d | U real=%.3f (Cp99 %.3f, Cmax %.3f) | memoria=%d MB",
+        sb.append(String.format(Locale.ROOT, " | invalidos=%d medidasDescartadas=%d eventosDescartados=%d",
+                erros.invalidos(), erros.medidasDescartadas(), erros.eventosDescartados()));
+        sb.append(String.format(Locale.ROOT, " | filas max: eventos=%d medidas=%d | U real=%.3f (Cp99 %.3f, Cmax %.3f) | memoria=%d MB",
                 maiorEventosJanela, maiorMedidasJanela, Tarefas.utilizacaoTotalReal(), Tarefas.utilizacaoTotalP99(),
                 Tarefas.utilizacaoTotal(),
                 (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024)));

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:"DejaVu Sans",Arial,sans-serif}
+text{font-size:13px;fill:#1f1e1d}.t{font-size:14px;font-weight:600}.q{fill:#6b6a65;font-size:11.5px}
+.hd{fill:#eef4fb;stroke:#2a78d6;stroke-width:1.4}.ll{stroke:#b9b8b2;stroke-width:1.2;stroke-dasharray:4 4}
+.m{stroke:#1f1e1d;stroke-width:1.3;fill:none;marker-end:url(#a)}.r{stroke:#1f1e1d;stroke-width:1.3;fill:none;stroke-dasharray:6 4;marker-end:url(#a)}
+.lost{stroke:#c0392b;stroke-width:1.3;fill:none;marker-end:url(#x)}
+.frame{fill:none;stroke:#8a8983;stroke-width:1.1}.tag{fill:#f4f3ef;stroke:#8a8983;stroke-width:1.1}
+</style></head><body>
+<svg width="1100" height="700" viewBox="0 0 1100 700">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1e1d"/></marker>
+<marker id="x" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 9M9 1L1 9" stroke="#c0392b" stroke-width="2"/></marker></defs>
+<text x="20" y="30" class="t" style="font-size:17px">Sequência do comando manual de chave (RF09): 102/10 até 102/11</text>
+<text x="20" y="50" class="q">Seta cheia = mensagem enviada · tracejada = resposta · tempos a partir do clique</text>
+<!-- participantes: x centros -->
+<g>
+<rect x="30" y="70" width="130" height="40" rx="6" class="hd"/><text x="95" y="95" text-anchor="middle" class="t">Operador</text>
+<rect x="190" y="70" width="150" height="40" rx="6" class="hd"/><text x="265" y="95" text-anchor="middle" class="t">Tela (EDT)</text>
+<rect x="370" y="70" width="180" height="40" rx="6" class="hd"/><text x="460" y="95" text-anchor="middle" class="t">τ5 Comandos</text>
+<rect x="580" y="70" width="170" height="40" rx="6" class="hd"/><text x="665" y="95" text-anchor="middle" class="t">M6 chave (5600)</text>
+<rect x="780" y="70" width="140" height="40" rx="6" class="hd"/><text x="850" y="95" text-anchor="middle" class="t">τ1 Leitura</text>
+<rect x="950" y="70" width="130" height="40" rx="6" class="hd"/><text x="1015" y="95" text-anchor="middle" class="t">τ2 Modelo</text>
+</g>
+<path class="ll" d="M95 110V660M265 110V660M460 110V660M665 110V660M850 110V660M1015 110V660"/>
+
+<path class="m" d="M95 140H263"/><text x="105" y="134">clica Abrir</text>
+<path class="m" d="M265 165H458"/><text x="275" y="159">comandar(3, ABRIR)</text>
+<text x="470" y="186" class="q">chave fica PENDENTE; gera idComando</text>
+<path class="m" d="M460 212H663"/><text x="470" y="206">102/10 (t = 0)</text>
+
+<rect x="20" y="225" width="1070" height="200" rx="4" class="frame"/>
+<rect x="20" y="225" width="290" height="22" class="tag"/><text x="28" y="241" class="q">alt: sem 102/11 em 50 ms (perda ou atraso)</text>
+<path class="m" d="M460 275H663"/><text x="470" y="269">reenvio, mesmo id (t = 50 ms)</text>
+<path class="m" d="M460 320H663"/><text x="470" y="314">reenvio, mesmo id (t = 100 ms)</text>
+<text x="470" y="342" class="q">t = 100 ms: passou da meta soft → aviso no log</text>
+<text x="470" y="366" class="q">a chave não executa duas vezes o mesmo idComando</text>
+<text x="470" y="398" class="t" style="fill:#c0392b">t = 150 ms sem resposta: INDEFINIDA (prazo firm)</text>
+<path class="m" d="M458 405H267"/><text x="280" y="420" class="q">mostra INDEFINIDA</text>
+
+<rect x="20" y="445" width="1070" height="190" rx="4" class="frame"/>
+<rect x="20" y="445" width="160" height="22" class="tag"/><text x="28" y="461" class="q">caso normal</text>
+<path class="r" d="M665 490H848"/><text x="676" y="484">102/11 (porta 5300)</text>
+<path class="m" d="M850 520H1013"/><text x="860" y="514">fila de EVENTOS</text>
+<path class="r" d="M1015 555H462"/><text x="680" y="549">confirmar: sai de PENDENTE</text>
+<text x="470" y="575" class="q">registra a latência COMANDO (envio → 102/11)</text>
+<path class="r" d="M458 600H267"/><text x="280" y="594">estado confirmado</text>
+<text x="280" y="622" class="q">medido: média 3,0 ms, máximo 4,8 ms (71 comandos)</text>
+<text x="20" y="684" class="q">A tela só mostra o estado que o M6 confirmou (102/1 ou 102/11), nunca o estado comandado (RF04).</text>
+</svg></body></html>
