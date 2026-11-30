@@ -81,7 +81,7 @@ public class ThreadModelo implements Runnable {
             long total = erros.somarInvalido();
             LOG.log(Level.SEVERE, "Erro inesperado #" + total + " ao aplicar " + p.cabecalho(), e);
         } finally {
-            Tarefas.MODELO.fim(t0);
+            Tarefas.MODELO.fim(t0, p.cabecalho().tipo());
         }
     }
 
