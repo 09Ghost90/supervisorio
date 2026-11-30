@@ -1,0 +1,48 @@
+2026-11-30 13:24:19.010 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Cycles (concorrente, ignorado)
+2026-11-30 13:24:19.010 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Pauses (pausa, medido)
+2026-11-30 13:24:19.011 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Cycles (concorrente, ignorado)
+2026-11-30 13:24:19.011 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Pauses (pausa, medido)
+2026-11-30 13:24:19.205 INFO [br.ufu.sctr.rede.ServidorTcp] Servidor ouvindo na porta 5300
+2026-11-30 13:24:19.409 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45622
+2026-11-30 13:24:19.410 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45622
+2026-11-30 13:24:19.439 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45638
+2026-11-30 13:24:19.740 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45640
+2026-11-30 13:24:19.742 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45650
+2026-11-30 13:24:19.743 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45652
+2026-11-30 13:24:19.744 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45660
+2026-11-30 13:24:19.744 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45664
+2026-11-30 13:24:19.745 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45666
+2026-11-30 13:24:19.745 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45678
+2026-11-30 13:24:19.746 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45692
+2026-11-30 13:24:19.747 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45698
+2026-11-30 13:24:19.748 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45708
+2026-11-30 13:24:19.748 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45680
+2026-11-30 13:24:19.748 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:45710
+2026-11-30 13:24:19.791 INFO [br.ufu.sctr.rede.ConexaoCliente] chave-3: conectado a localhost:5600
+2026-11-30 13:24:29.147 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s (aquecimento do JIT) | Chegada no socket → te: n=193 p99=59.0 max=70.8 ms | Geração (ts) → tela (f: n=193 p99=59.1 max=71.0 ms | Espera na fila de EVEN: n=35 p99=2.1 max=2.1 ms | Espera na fila de MEDI: n=10552 p99=0.9 max=22.9 ms | Período real do tique : n=193 p99=50.7 max=51.0 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.000 (Cp99 0.000, Cmax 0.000) | memoria=186 MB
+2026-11-30 13:24:34.019 WARNING [br.ufu.sctr.modelo.ThreadModelo] TESTE: matando a thread do modelo
+2026-11-30 13:24:34.019 SEVERE [br.ufu.sctr.modelo.ThreadModelo] Thread do modelo MORREU (o watchdog vai reiniciar)
+java.lang.Error: falha simulada (sctr.teste.falha=morrer)
+	at br.ufu.sctr.modelo.ThreadModelo.simularFalhaSePedido(ThreadModelo.java:102)
+	at br.ufu.sctr.modelo.ThreadModelo.run(ThreadModelo.java:50)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+2026-11-30 13:24:34.020 SEVERE [br.ufu.sctr.tempo.Watchdog] Watchdog: DADOS CONGELADOS - a thread do modelo parou (fila: 0 eventos, 1 medidas)
+2026-11-30 13:24:34.020 SEVERE [br.ufu.sctr.tempo.Watchdog] Watchdog: reiniciando a thread do modelo (1/5)
+2026-11-30 13:24:34.520 WARNING [br.ufu.sctr.tempo.Watchdog] Watchdog: modelo voltou ao normal
+2026-11-30 13:24:39.141 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=199 p99=53.9 max=56.2 ms | Geração (ts) → tela (f: n=199 p99=54.1 max=57.0 ms | Espera na fila de EVEN: n=38 p99=1.4 max=1.4 ms | Espera na fila de MEDI: n=10895 p99=0.2 max=3.3 ms | Período real do tique : n=199 p99=51.2 max=53.1 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.073 (Cp99 0.174, Cmax 0.512) | memoria=136 MB
+2026-11-30 13:24:41.438 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45638
+2026-11-30 13:24:41.440 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45640
+2026-11-30 13:24:41.440 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45650
+2026-11-30 13:24:41.440 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45652
+2026-11-30 13:24:41.443 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45660
+2026-11-30 13:24:41.443 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45666
+2026-11-30 13:24:41.443 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45664
+2026-11-30 13:24:41.444 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45678
+2026-11-30 13:24:41.444 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45680
+2026-11-30 13:24:41.445 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45692
+2026-11-30 13:24:41.754 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45698
+2026-11-30 13:24:41.761 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45708
+2026-11-30 13:24:41.761 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:45710
+2026-11-30 13:24:42.945 WARNING [br.ufu.sctr.rede.ConexaoCliente] chave-3: falha ao enviar 1/1 (Broken pipe), reconectando
+2026-11-30 13:24:49.142 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=48 p99=59.7 max=59.7 ms | Geração (ts) → tela (f: n=48 p99=60.0 max=60.0 ms | Espera na fila de EVEN: n=7 p99=0.2 max=0.2 ms | Espera na fila de MEDI: n=2505 p99=0.7 max=5.5 ms | Período real do tique : n=199 p99=52.1 max=54.2 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.073 (Cp99 0.141, Cmax 0.522) | memoria=176 MB

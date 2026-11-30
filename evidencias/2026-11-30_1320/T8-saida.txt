@@ -1,0 +1,3 @@
+Teste de tempo real por 600 s (Ctrl+C para parar antes)...
+656171 pacotes em 600.4 s (1093/s). MU 1 enviou 599999.
+Relatório do supervisório: logs/tempo-real.md (atualizado a cada 10 s e ao fechar).

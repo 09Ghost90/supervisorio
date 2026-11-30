@@ -1,0 +1,123 @@
+2026-11-30 13:22:14.583 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Cycles (concorrente, ignorado)
+2026-11-30 13:22:14.584 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Pauses (pausa, medido)
+2026-11-30 13:22:14.584 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Cycles (concorrente, ignorado)
+2026-11-30 13:22:14.585 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Pauses (pausa, medido)
+2026-11-30 13:22:14.748 WARNING [br.ufu.sctr.Main] MODO DE TESTE: comando automático às chaves a cada 1000 ms
+2026-11-30 13:22:14.752 INFO [br.ufu.sctr.rede.ServidorTcp] Servidor ouvindo na porta 5300
+2026-11-30 13:22:15.034 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49172
+2026-11-30 13:22:15.035 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49172
+2026-11-30 13:22:15.064 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49188
+2026-11-30 13:22:15.364 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49198
+2026-11-30 13:22:15.365 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49220
+2026-11-30 13:22:15.365 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49210
+2026-11-30 13:22:15.366 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49236
+2026-11-30 13:22:15.367 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49248
+2026-11-30 13:22:15.369 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49256
+2026-11-30 13:22:15.370 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49260
+2026-11-30 13:22:15.370 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49272
+2026-11-30 13:22:15.370 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49258
+2026-11-30 13:22:15.372 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49274
+2026-11-30 13:22:15.372 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49288
+2026-11-30 13:22:15.372 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49294
+2026-11-30 13:22:15.409 INFO [br.ufu.sctr.rede.ConexaoCliente] chave-3: conectado a localhost:5600
+2026-11-30 13:22:15.749 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-1: ABRIR chave 3
+2026-11-30 13:22:16.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-2: FECHAR chave 3
+2026-11-30 13:22:17.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-3: ABRIR chave 3
+2026-11-30 13:22:18.749 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-4: FECHAR chave 3
+2026-11-30 13:22:19.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-5: ABRIR chave 3
+2026-11-30 13:22:20.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-6: FECHAR chave 3
+2026-11-30 13:22:21.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-7: ABRIR chave 3
+2026-11-30 13:22:22.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-8: FECHAR chave 3
+2026-11-30 13:22:23.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-9: ABRIR chave 3
+2026-11-30 13:22:24.709 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s (aquecimento do JIT) | Chegada no socket → te: n=192 p99=59.4 max=65.5 ms | Geração (ts) → tela (f: n=192 p99=60.1 max=67.0 ms | Espera na fila de EVEN: n=44 p99=4.7 max=4.7 ms | Espera na fila de MEDI: n=10486 p99=1.0 max=14.5 ms | Período real do tique : n=193 p99=50.5 max=50.8 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=2 | U real=0.000 (Cp99 0.000, Cmax 0.000) | memoria=100 MB
+2026-11-30 13:22:24.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-10: FECHAR chave 3
+2026-11-30 13:22:25.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-11: ABRIR chave 3
+2026-11-30 13:22:26.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-12: FECHAR chave 3
+2026-11-30 13:22:27.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-13: ABRIR chave 3
+2026-11-30 13:22:28.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-14: FECHAR chave 3
+2026-11-30 13:22:29.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-15: ABRIR chave 3
+2026-11-30 13:22:30.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-16: FECHAR chave 3
+2026-11-30 13:22:31.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-17: ABRIR chave 3
+2026-11-30 13:22:32.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-18: FECHAR chave 3
+2026-11-30 13:22:33.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-19: ABRIR chave 3
+2026-11-30 13:22:34.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=199 p99=54.9 max=59.2 ms | Geração (ts) → tela (f: n=199 p99=55.1 max=60.0 ms | Espera na fila de EVEN: n=48 p99=0.2 max=0.2 ms | Espera na fila de MEDI: n=10898 p99=0.2 max=6.1 ms | Período real do tique : n=199 p99=50.7 max=58.7 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.078 (Cp99 0.200, Cmax 0.507) | memoria=128 MB
+2026-11-30 13:22:34.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-20: FECHAR chave 3
+2026-11-30 13:22:35.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-21: ABRIR chave 3
+2026-11-30 13:22:36.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-22: FECHAR chave 3
+2026-11-30 13:22:37.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-23: ABRIR chave 3
+2026-11-30 13:22:38.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-24: FECHAR chave 3
+2026-11-30 13:22:39.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-25: ABRIR chave 3
+2026-11-30 13:22:40.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-26: FECHAR chave 3
+2026-11-30 13:22:41.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-27: ABRIR chave 3
+2026-11-30 13:22:42.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-28: FECHAR chave 3
+2026-11-30 13:22:43.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-29: ABRIR chave 3
+2026-11-30 13:22:44.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=199 p99=51.8 max=53.7 ms | Geração (ts) → tela (f: n=199 p99=52.1 max=54.0 ms | Espera na fila de EVEN: n=46 p99=0.1 max=0.1 ms | Espera na fila de MEDI: n=10900 p99=0.2 max=8.5 ms | Período real do tique : n=199 p99=50.5 max=50.6 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.082 (Cp99 0.194, Cmax 0.546) | memoria=142 MB
+2026-11-30 13:22:44.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-30: FECHAR chave 3
+2026-11-30 13:22:45.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-31: ABRIR chave 3
+2026-11-30 13:22:46.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-32: FECHAR chave 3
+2026-11-30 13:22:47.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-33: ABRIR chave 3
+2026-11-30 13:22:48.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-34: FECHAR chave 3
+2026-11-30 13:22:49.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-35: ABRIR chave 3
+2026-11-30 13:22:50.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-36: FECHAR chave 3
+2026-11-30 13:22:51.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-37: ABRIR chave 3
+2026-11-30 13:22:52.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-38: FECHAR chave 3
+2026-11-30 13:22:53.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-39: ABRIR chave 3
+2026-11-30 13:22:54.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=199 p99=54.4 max=58.1 ms | Geração (ts) → tela (f: n=199 p99=55.1 max=59.0 ms | Espera na fila de EVEN: n=46 p99=0.1 max=0.1 ms | Espera na fila de MEDI: n=10900 p99=0.3 max=6.3 ms | Período real do tique : n=199 p99=50.5 max=50.6 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=1 | U real=0.107 (Cp99 0.219, Cmax 0.828) | memoria=152 MB
+2026-11-30 13:22:54.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-40: FECHAR chave 3
+2026-11-30 13:22:55.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-41: ABRIR chave 3
+2026-11-30 13:22:56.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-42: FECHAR chave 3
+2026-11-30 13:22:57.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-43: ABRIR chave 3
+2026-11-30 13:22:58.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-44: FECHAR chave 3
+2026-11-30 13:22:59.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-45: ABRIR chave 3
+2026-11-30 13:23:00.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-46: FECHAR chave 3
+2026-11-30 13:23:01.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-47: ABRIR chave 3
+2026-11-30 13:23:02.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-48: FECHAR chave 3
+2026-11-30 13:23:03.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-49: ABRIR chave 3
+2026-11-30 13:23:04.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=200 p99=51.9 max=55.1 ms | Geração (ts) → tela (f: n=200 p99=52.1 max=56.0 ms | Espera na fila de EVEN: n=48 p99=0.1 max=0.1 ms | Espera na fila de MEDI: n=10900 p99=0.2 max=3.0 ms | Período real do tique : n=200 p99=50.5 max=51.6 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.107 (Cp99 0.211, Cmax 0.828) | memoria=176 MB
+2026-11-30 13:23:04.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-50: FECHAR chave 3
+2026-11-30 13:23:05.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-51: ABRIR chave 3
+2026-11-30 13:23:06.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-52: FECHAR chave 3
+2026-11-30 13:23:07.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-53: ABRIR chave 3
+2026-11-30 13:23:08.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-54: FECHAR chave 3
+2026-11-30 13:23:09.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-55: ABRIR chave 3
+2026-11-30 13:23:10.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-56: FECHAR chave 3
+2026-11-30 13:23:11.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-57: ABRIR chave 3
+2026-11-30 13:23:12.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-58: FECHAR chave 3
+2026-11-30 13:23:13.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-59: ABRIR chave 3
+2026-11-30 13:23:14.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=199 p99=51.9 max=52.4 ms | Geração (ts) → tela (f: n=199 p99=53.0 max=53.0 ms | Espera na fila de EVEN: n=46 p99=0.2 max=0.2 ms | Espera na fila de MEDI: n=10900 p99=0.2 max=3.7 ms | Período real do tique : n=199 p99=50.8 max=50.8 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.107 (Cp99 0.209, Cmax 0.828) | memoria=136 MB
+2026-11-30 13:23:14.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-60: FECHAR chave 3
+2026-11-30 13:23:15.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-61: ABRIR chave 3
+2026-11-30 13:23:16.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-62: FECHAR chave 3
+2026-11-30 13:23:17.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-63: ABRIR chave 3
+2026-11-30 13:23:18.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-64: FECHAR chave 3
+2026-11-30 13:23:19.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-65: ABRIR chave 3
+2026-11-30 13:23:20.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-66: FECHAR chave 3
+2026-11-30 13:23:21.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-67: ABRIR chave 3
+2026-11-30 13:23:22.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-68: FECHAR chave 3
+2026-11-30 13:23:23.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-69: ABRIR chave 3
+2026-11-30 13:23:24.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=198 p99=53.0 max=106.1 ms | Geração (ts) → tela (f: n=198 p99=53.1 max=106.0 ms | Espera na fila de EVEN: n=46 p99=1.9 max=1.9 ms | Espera na fila de MEDI: n=10900 p99=1.3 max=79.9 ms | Período real do tique : n=199 p99=51.3 max=53.1 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=68 | U real=0.107 (Cp99 0.208, Cmax 0.829) | memoria=108 MB
+2026-11-30 13:23:24.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-70: FECHAR chave 3
+2026-11-30 13:23:25.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-71: ABRIR chave 3
+2026-11-30 13:23:26.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-72: FECHAR chave 3
+2026-11-30 13:23:27.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-73: ABRIR chave 3
+2026-11-30 13:23:28.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-74: FECHAR chave 3
+2026-11-30 13:23:29.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-75: ABRIR chave 3
+2026-11-30 13:23:30.063 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49188
+2026-11-30 13:23:30.063 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49198
+2026-11-30 13:23:30.064 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49210
+2026-11-30 13:23:30.064 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49236
+2026-11-30 13:23:30.065 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49220
+2026-11-30 13:23:30.065 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49248
+2026-11-30 13:23:30.066 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49258
+2026-11-30 13:23:30.066 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49256
+2026-11-30 13:23:30.068 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49272
+2026-11-30 13:23:30.068 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49260
+2026-11-30 13:23:30.382 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49288
+2026-11-30 13:23:30.382 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49274
+2026-11-30 13:23:30.382 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49294
+2026-11-30 13:23:30.748 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-76: FECHAR chave 3
+2026-11-30 13:23:30.802 WARNING [br.ufu.sctr.rede.ConexaoCliente] chave-3: falha ao enviar 102/10 (Broken pipe), reconectando
+2026-11-30 13:23:30.802 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-76: envio falhou (conexão caída)
+2026-11-30 13:23:30.852 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-76: envio falhou (conexão caída)
+2026-11-30 13:23:30.904 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-76 sem 102/11 após 3 envios: chave 3 INDEFINIDA
+2026-11-30 13:23:34.702 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=108 p99=51.6 max=51.8 ms | Geração (ts) → tela (f: n=108 p99=52.1 max=53.0 ms | Espera na fila de EVEN: n=25 p99=0.1 max=0.1 ms | Espera na fila de MEDI: n=5838 p99=0.2 max=4.1 ms | Período real do tique : n=199 p99=50.6 max=50.7 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 | filas max: eventos=0 medidas=0 | U real=0.107 (Cp99 0.210, Cmax 0.835) | memoria=118 MB
