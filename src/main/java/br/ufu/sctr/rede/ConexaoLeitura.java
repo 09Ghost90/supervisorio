@@ -87,8 +87,10 @@ public class ConexaoLeitura implements Runnable {
     // O tempo de execução de cada linha é o C da tarefa τ1.
     private void tratarLinha(String linha, long recebidoEm, long recebidoNs, String quem) throws InterruptedException {
         long t0 = Tarefas.LEITURA.inicio();
+        String tipo = "inválido";
         try {
             Pacote pacote = leitor.ler(linha, recebidoEm, recebidoNs);
+            tipo = pacote.cabecalho().tipo();
 
             if (pacote.cabecalho().versao() > VERSAO_SUPORTADA) {
                 // Contrato, seção 8: processa o que conhece e registra aviso.
@@ -122,7 +124,7 @@ public class ConexaoLeitura implements Runnable {
             LOG.log(Level.SEVERE, "Erro inesperado #" + total + " ao tratar linha de " + quem
                     + " | linha: " + resumir(linha), e);
         } finally {
-            Tarefas.LEITURA.fim(t0);
+            Tarefas.LEITURA.fim(t0, tipo);
         }
     }
 

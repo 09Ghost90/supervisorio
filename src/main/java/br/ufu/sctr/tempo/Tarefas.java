@@ -40,7 +40,27 @@ public final class Tarefas {
     private Tarefas() {
     }
 
-    // U = soma de C_max/T de todas as tarefas.
+    private static volatile double utilizacaoRealMax = 0;
+
+    // Fecha o segundo de todas as tarefas e guarda a maior utilização REAL total (CPU gasta em 1 s,
+    // somando todas as threads). É a medida que se compara com o número de núcleos.
+    public static void rolarSegundo() {
+        double soma = 0;
+        for (Tarefa t : TODAS) {
+            t.rolarSegundo();
+            soma += t.utilizacaoRealUltimo();
+        }
+        if (!Estatistica.aquecendo() && soma > utilizacaoRealMax) {
+            utilizacaoRealMax = soma;
+        }
+    }
+
+    public static double utilizacaoTotalReal() {
+        return utilizacaoRealMax;
+    }
+
+    // U = soma de C_max/T de todas as tarefas (limite superior pessimista: supõe que TODA ativação
+    // gasta o pior C já visto, ao mesmo tempo que todas as outras).
     public static double utilizacaoTotal() {
         double u = 0;
         for (Tarefa t : TODAS) {

@@ -31,6 +31,8 @@ public class GraficoCorrente extends JPanel {
     private static final BasicStroke TRACEJADO = new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
             10f, new float[]{5f, 4f}, 0f);
     private List<Marca> marcas = List.of();
+    private static final BasicStroke LINHA = new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    private static final BasicStroke LINHA_DENSA = new BasicStroke(1f);
 
     private static final Color FUNDO = new Color(0xfcfcfb);
     private static final Color GRADE = new Color(0xe6e5e0);
@@ -106,12 +108,22 @@ public class GraficoCorrente extends JPanel {
                 desenharEixos(g, s);
                 g.setClip(ESQ, TOPO, largura + 1, altura + 1);
                 boolean temEvento = desenharFaixasDeEvento(g, s);
-                g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                // Com mais medidas que pixels (modo evento, 1 kHz), a linha vira colunas verticais de
+                // mín/máx: aí antialiasing e traço de 2 px com cantos redondos só custam CPU (era o
+                // maior C do programa) e não mudam a imagem. Linha fina e sem antialiasing nesse caso.
+                boolean denso = s.tamanho() > 2 * largura;
+                if (denso) {
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+                    g.setStroke(LINHA_DENSA);
+                } else {
+                    g.setStroke(LINHA);
+                }
                 double[][] valores = {s.ia(), s.ib(), s.ic()};
                 for (int k = 0; k < 3; k++) {
                     g.setColor(CORES[k]);
                     g.draw(linha(s, valores[k]));
                 }
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 desenharMarcas(g, s);
                 g.setClip(null);
                 desenharLegenda(g, s, valores, temEvento);

@@ -138,8 +138,12 @@ public class JanelaPrincipal extends JFrame {
             new TabelaLinhas.Coluna<>("C máx (µs)", Metricas.LinhaTarefa::cMaxUs),
             new TabelaLinhas.Coluna<>("R máx (µs)", Metricas.LinhaTarefa::rMaxUs),
             new TabelaLinhas.Coluna<>("Taxa máx (/s)", Metricas.LinhaTarefa::taxaMax),
-            new TabelaLinhas.Coluna<>("U = Cmáx/T", t -> String.format(Locale.ROOT, "%.4f", t.utilizacao())),
-            new TabelaLinhas.Coluna<>("R > D", Metricas.LinhaTarefa::acimaDoDeadline)
+            new TabelaLinhas.Coluna<>("U real", t -> String.format(Locale.ROOT, "%.4f", t.utilizacaoReal())),
+            new TabelaLinhas.Coluna<>("U Cp99", t -> String.format(Locale.ROOT, "%.4f", t.utilizacaoP99())),
+            new TabelaLinhas.Coluna<>("U Cmáx", t -> String.format(Locale.ROOT, "%.4f", t.utilizacao())),
+            new TabelaLinhas.Coluna<>("R > D", Metricas.LinhaTarefa::acimaDoDeadline),
+            new TabelaLinhas.Coluna<>("Pior C em", t -> t.piorQuandoMs() == 0 ? "-"
+                    : (t.piorContexto() == null ? "" : t.piorContexto() + " ") + Formatos.hora(t.piorQuandoMs()))
     ), t -> t.acimaDoDeadline() > 0 ? new Color[]{Cores.ATENCAO_FUNDO, Cores.ATENCAO_TEXTO} : null);
 
     private final PainelTabela<Metricas.LinhaLatencia> painelLatencias = new PainelTabela<>(null, List.of(
@@ -333,9 +337,10 @@ public class JanelaPrincipal extends JFrame {
         Histograma.Resumo tela = Latencias.TELA.acumulado();
         Histograma.Resumo fim = Latencias.FIM_A_FIM.acumulado();
         lblTempoReal.setText(String.format(Locale.ROOT,
-                "  Até a tela: p99 %.1f ms (máx %.1f)   |   Fim a fim: p99 %.1f ms   |   U = Σ Cmáx/T = %.3f   |   "
+                "  Até a tela: p99 %.1f ms (máx %.1f)   |   Fim a fim: p99 %.1f ms   |   U real %.2f de %d núcleos (Cp99 %.2f, Cmáx %.2f)   |   "
                         + "Pior pausa GC: %.0f ms   |   Reinícios do modelo: %d   |   Pior trava da tela: %d ms",
-                tela.p99Ms(), tela.maxMs(), fim.p99Ms(), p.utilizacaoTotal(), Latencias.PAUSA_GC.acumulado().maxMs(),
+                tela.p99Ms(), tela.maxMs(), fim.p99Ms(), p.utilizacaoTotalReal(), Runtime.getRuntime().availableProcessors(),
+                p.utilizacaoTotalP99(), p.utilizacaoTotal(), Latencias.PAUSA_GC.acumulado().maxMs(),
                 watchdog.reinicios(), watchdog.piorTravaTelaMs()));
         lblContadores.setText(String.format(
                 "  Fila eventos: %d/%d   |   Fila medidas: %d/%d   |   Medidas descartadas: %d   |   "
