@@ -31,15 +31,16 @@ public class Metricas {
 
     public record LinhaTarefa(String nome, String ativacao, double periodoMs, double deadlineMs, int prioridade,
                               double cMedioUs, long cP99Us, long cMaxUs, long rMaxUs, long taxaMax,
-                              double utilizacao, double utilizacaoP99, long acimaDoDeadline) {
+                              double utilizacao, double utilizacaoP99, double utilizacaoReal, long acimaDoDeadline,
+                              String piorContexto, long piorQuandoMs) {
     }
 
     public record LinhaLatencia(String nome, double limiteMs, Histograma.Resumo resumo) {
     }
 
     public record Painel(List<LinhaTarefa> tarefas, List<LinhaLatencia> latencias, double utilizacaoTotal,
-                         double utilizacaoTotalP99, int maiorFilaEventos, int maiorFilaMedidas) {
-        public static final Painel VAZIO = new Painel(List.of(), List.of(), 0, 0, 0, 0);
+                         double utilizacaoTotalP99, double utilizacaoTotalReal, int maiorFilaEventos, int maiorFilaMedidas) {
+        public static final Painel VAZIO = new Painel(List.of(), List.of(), 0, 0, 0, 0, 0);
     }
 
     private final FilaDupla fila;
@@ -84,23 +85,22 @@ public class Metricas {
     }
 
     private synchronized void porSegundo() {
-        for (Tarefa t : Tarefas.TODAS) {
-            t.rolarSegundo();
-        }
+        Tarefas.rolarSegundo();
         List<LinhaTarefa> linhas = new ArrayList<>();
         for (Tarefa t : Tarefas.TODAS) {
             Histograma.Resumo c = t.execucao().acumulado();
             Histograma.Resumo r = t.resposta().acumulado();
             linhas.add(new LinhaTarefa(t.nome(), t.ativacao() == Tarefa.Ativacao.PERIODICA ? "periódica" : "esporádica",
                     t.periodoMs(), t.deadlineMs(), t.prioridade(), c.mediaUs(), c.p99Us(), c.maxUs(), r.maxUs(),
-                    t.taxaMaxPorSegundo(), t.utilizacao(), t.utilizacaoP99(), r.acimaDoLimite()));
+                    t.taxaMaxPorSegundo(), t.utilizacao(), t.utilizacaoP99(), t.utilizacaoReal(), r.acimaDoLimite(),
+                    t.piorContexto(), t.piorQuandoMs()));
         }
         List<LinhaLatencia> lat = new ArrayList<>();
         for (Estatistica e : Latencias.TODAS) {
             lat.add(new LinhaLatencia(e.nome(), e.limiteMs(), e.acumulado()));
         }
         painel = new Painel(List.copyOf(linhas), List.copyOf(lat), Tarefas.utilizacaoTotal(),
-                Tarefas.utilizacaoTotalP99(), maiorEventos, maiorMedidas);
+                Tarefas.utilizacaoTotalP99(), Tarefas.utilizacaoTotalReal(), maiorEventos, maiorMedidas);
     }
 
     // Linha de log da janela de 10 s (o histórico fica no arquivo de log).
@@ -123,13 +123,25 @@ public class Metricas {
             t.resposta().fecharJanela();
         }
         Runtime rt = Runtime.getRuntime();
-        sb.append(String.format(Locale.ROOT, " | filas max: eventos=%d medidas=%d | U=%.3f | memoria=%d MB",
-                maiorEventosJanela, maiorMedidasJanela, Tarefas.utilizacaoTotal(),
+        sb.append(String.format(Locale.ROOT,  " | filas max: eventos=%d medidas=%d | U real=%.3f (Cp99 %.3f, Cmax %.3f) | memoria=%d MB",
+                maiorEventosJanela, maiorMedidasJanela, Tarefas.utilizacaoTotalReal(), Tarefas.utilizacaoTotalP99(),
+                Tarefas.utilizacaoTotal(),
                 (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024)));
         maiorEventosJanela = 0;
         maiorMedidasJanela = 0;
         LOG.info(sb.toString());
         gravarRelatorio();
+    }
+
+    private static final java.time.format.DateTimeFormatter HORA =
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(java.time.ZoneId.systemDefault());
+
+    private static String piorC(LinhaTarefa t) {
+        if (t.piorQuandoMs() == 0) {
+            return "-";
+        }
+        String ctx = t.piorContexto() == null ? "" : t.piorContexto() + " ";
+        return ctx + "às " + HORA.format(java.time.Instant.ofEpochMilli(t.piorQuandoMs()));
     }
 
     private static String curto(String nome) {
@@ -155,17 +167,22 @@ public class Metricas {
         sb.append("## Modelo de tarefas\n\n");
         sb.append("C = tempo de CPU da ativação (ThreadMXBean); R = tempo de resposta de relógio (System.nanoTime), ")
                 .append("que inclui preempções. Taxa máx = maior número de ativações em 1 s (para as esporádicas, 1/Tmin real).\n\n");
-        sb.append("| Tarefa | Ativação | T ou Tmin (ms) | D (ms) | Prio | C médio (µs) | C p99 (µs) | C máx (µs) | R máx (µs) | Taxa máx (/s) | U (Cmáx) | U (Cp99) | R > D |\n");
-        sb.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+        sb.append("| Tarefa | Ativação | T ou Tmin (ms) | D (ms) | Prio | C médio (µs) | C p99 (µs) | C máx (µs) | R máx (µs) | Taxa máx (/s) | U real (máx em 1 s) | U (Cp99) | U (Cmáx) | R > D | Pior C em |\n");
+        sb.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         for (LinhaTarefa t : p.tarefas()) {
-            sb.append(String.format(Locale.ROOT, "| %s | %s | %.0f | %.0f | %d | %.1f | %d | %d | %d | %d | %.4f | %.4f | %d |\n",
+            sb.append(String.format(Locale.ROOT, "| %s | %s | %.0f | %.0f | %d | %.1f | %d | %d | %d | %d | %.4f | %.4f | %.4f | %d | %s |\n",
                     t.nome(), t.ativacao(), t.periodoMs(), t.deadlineMs(), t.prioridade(), t.cMedioUs(), t.cP99Us(),
-                    t.cMaxUs(), t.rMaxUs(), t.taxaMax(), t.utilizacao(), t.utilizacaoP99(), t.acimaDoDeadline()));
+                    t.cMaxUs(), t.rMaxUs(), t.taxaMax(), t.utilizacaoReal(), t.utilizacaoP99(), t.utilizacao(),
+                    t.acimaDoDeadline(), piorC(t)));
         }
         int nucleos = Runtime.getRuntime().availableProcessors();
-        sb.append(String.format(Locale.ROOT, "\n**U total = Σ Cmáx/T = %.4f** (pior caso: toda ativação gasta o C máximo). "
-                        + "Com o C p99: U = %.4f. Limite com %d núcleos: %d (com 1 núcleo, U ≤ 1).\n\n",
-                p.utilizacaoTotal(), p.utilizacaoTotalP99(), nucleos, nucleos));
+        sb.append(String.format(Locale.ROOT, "\nTrês medidas de utilização, da mais realista para a mais pessimista:\n\n"
+                        + "- **U real = %.4f**: maior CPU gasta de fato em 1 s, somando todas as threads. É a carga que o processador viu.\n"
+                        + "- **U (Cp99) = Σ Cp99 × taxa máx = %.4f**: estimativa estatística, ignora o 1%% de ativações mais lentas.\n"
+                        + "- **U (Cmáx) = Σ Cmáx × taxa máx = %.4f**: limite superior pessimista. Supõe que toda ativação, de todas as tarefas, "
+                        + "gasta o pior C já visto, no mesmo segundo. Os C máximos são raros e isolados (veja \"Pior C em\").\n\n"
+                        + "Limite: com %d núcleos, U ≤ %d (com 1 núcleo, U ≤ 1). Para escalonabilidade com folga, olhar o U real e o U (Cp99).\n\n",
+                p.utilizacaoTotalReal(), p.utilizacaoTotalP99(), p.utilizacaoTotal(), nucleos, nucleos));
 
         sb.append("## Latências\n\n");
         sb.append("| Grandeza | n | Média (ms) | p95 (ms) | p99 (ms) | Máx (ms) | Meta (ms) | Acima da meta |\n");

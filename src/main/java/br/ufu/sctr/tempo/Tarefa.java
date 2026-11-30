@@ -35,6 +35,18 @@ public final class Tarefa {
     private volatile long taxaMaxPorSegundo = 0;   // maior número de ativações em 1 s (medido)
     private volatile long taxaUltimoSegundo = 0;
 
+    // Utilização REAL: CPU que a tarefa gastou de fato em cada segundo (soma dos C / 1 s).
+    // Diferente de Cmáx/T, não supõe que toda ativação gaste o pior caso.
+    private final AtomicLong cpuNsNoSegundo = new AtomicLong();
+    private volatile double utilizacaoRealUltimo = 0;
+    private volatile double utilizacaoRealMax = 0;
+
+    // Ativação que deu o C máximo: o que ela tratava (ex.: tipo do pacote) e quando. Serve para
+    // explicar os picos raros de C (código frio no interpretador, carga de classe, GC, log).
+    private volatile long piorCNs = 0;
+    private volatile String piorContexto = null;
+    private volatile long piorQuandoMs = 0;
+
     public Tarefa(String nome, Ativacao ativacao, double periodoMs, double deadlineMs, int prioridade,
                   String observacao) {
         this.nome = nome;
@@ -59,10 +71,22 @@ public final class Tarefa {
     }
 
     public void fim(long inicioNs) {
+        fim(inicioNs, null);
+    }
+
+    // contexto: o que esta ativação tratou (ex.: "99/2"); fica guardado se ela for o pior C.
+    public void fim(long inicioNs, String contexto) {
         long r = System.nanoTime() - inicioNs;
+        long c = TEM_CPU ? CPU.getCurrentThreadCpuTime() - cpuInicio.get()[0] : r;
         resposta.registrarNs(r);
-        execucao.registrarNs(TEM_CPU ? CPU.getCurrentThreadCpuTime() - cpuInicio.get()[0] : r);
+        execucao.registrarNs(c);
+        cpuNsNoSegundo.addAndGet(c);
         ativacoesNoSegundo.incrementAndGet();
+        if (c > piorCNs && !Estatistica.aquecendo()) {
+            piorCNs = c;
+            piorContexto = contexto;
+            piorQuandoMs = System.currentTimeMillis();
+        }
     }
 
     // Chamado uma vez por segundo pela thread de métricas.
@@ -71,6 +95,10 @@ public final class Tarefa {
         taxaUltimoSegundo = n;
         if (!Estatistica.aquecendo() && n > taxaMaxPorSegundo) {
             taxaMaxPorSegundo = n;
+        }
+        utilizacaoRealUltimo = cpuNsNoSegundo.getAndSet(0) / 1e9;
+        if (!Estatistica.aquecendo() && utilizacaoRealUltimo > utilizacaoRealMax) {
+            utilizacaoRealMax = utilizacaoRealUltimo;
         }
     }
 
@@ -92,6 +120,12 @@ public final class Tarefa {
     public double utilizacaoP99() {
         return execucao.acumulado().p99Us() * taxaReferencia() / 1_000_000.0;
     }
+
+    // Maior utilização real medida num segundo (CPU gasta / 1 s), depois do aquecimento.
+    public double utilizacaoReal() { return utilizacaoRealMax; }
+    public double utilizacaoRealUltimo() { return utilizacaoRealUltimo; }
+    public String piorContexto() { return piorContexto; }
+    public long piorQuandoMs() { return piorQuandoMs; }
 
     public String nome() { return nome; }
     public Ativacao ativacao() { return ativacao; }
