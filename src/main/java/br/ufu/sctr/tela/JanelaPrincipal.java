@@ -31,7 +31,10 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -71,7 +74,9 @@ public class JanelaPrincipal extends JFrame {
     private final GraficoCorrente grafico = new GraficoCorrente();
     private final JLabel lblSerie = new JLabel(" ");
 
-    // (3) Eventos de proteção e condições do Módulo 4
+    // (3) Eventos de proteção, relatório do Módulo 4 (104/2) e avisos do Módulo 4 (104/1)
+    private final PainelModulo4 painelModulo4 = new PainelModulo4();
+
     private final PainelTabela<EventoProtecao> painelEventos = new PainelTabela<>(null, List.of(
             new TabelaLinhas.Coluna<>("Situação", ev -> ev.ativo() ? "ATIVO" : "encerrado"),
             new TabelaLinhas.Coluna<>("Causa (tsMedida)", ev -> Formatos.hora(ev.tsCausa())),
@@ -232,20 +237,37 @@ public class JanelaPrincipal extends JFrame {
 
         JTabbedPane abas = new JTabbedPane();
         abas.addTab("Eventos de proteção", painelEventos);
-        abas.addTab("Condições do Módulo 4", painelCondicoes);
+        abas.addTab("Módulo 4: ocorrências", painelModulo4);
+        abas.addTab("Módulo 4: avisos (104/1)", painelCondicoes);
+        if (Boolean.getBoolean("sctr.teste.abaM4")) {
+            abas.setSelectedComponent(painelModulo4); // para o print do teste T9 (make evidencias)
+        }
         JPanel area3 = new JPanel(new BorderLayout());
         area3.setBorder(BorderFactory.createTitledBorder("(3) Eventos"));
         area3.add(abas, BorderLayout.CENTER);
 
-        JPanel listas = new JPanel(new GridLayout(3, 1, 0, 8));
-        listas.add(area3);
-        listas.add(painelChaves);
-        listas.add(painelAlarmes);
+        // A área 3 ganha mais altura que as outras duas: tem o resumo, a tabela e as barras do Módulo 4.
+        JPanel listas = new JPanel(new GridBagLayout());
+        adicionarLinha(listas, area3, 0, 2.0);
+        adicionarLinha(listas, painelChaves, 1, 1.0);
+        adicionarLinha(listas, painelAlarmes, 2, 1.0);
 
         JPanel centro = new JPanel(new GridLayout(1, 2, 8, 0));
         centro.add(serie);
         centro.add(listas);
         return centro;
+    }
+
+    private static void adicionarLinha(JPanel destino, JPanel area, int linha, double peso) {
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = linha;
+        g.weightx = 1;
+        g.weighty = peso;
+        g.fill = GridBagConstraints.BOTH;
+        g.insets = new Insets(linha == 0 ? 0 : 4, 0, 0, 0);
+        area.setPreferredSize(new Dimension(100, 100)); // altura dividida só pelos pesos
+        destino.add(area, g);
     }
 
     private JPanel criarRodape() {
@@ -321,6 +343,8 @@ public class JanelaPrincipal extends JFrame {
         List<CondicaoAtendida> condicoes = new ArrayList<>(r.condicoes());
         condicoes.sort(Comparator.comparingLong(CondicaoAtendida::ts).reversed());
         painelCondicoes.atualizar(condicoes);
+        Emissor m4 = r.emissores().stream().filter(e -> "4".equals(e.modulo())).findFirst().orElse(null);
+        painelModulo4.atualizar(r.relatorioM4(), m4, r.instante());
 
         painelChaves.atualizar(r.chaves(), monitorando, r.instanteNs());
 
@@ -344,9 +368,10 @@ public class JanelaPrincipal extends JFrame {
                 watchdog.reinicios(), watchdog.piorTravaTelaMs()));
         lblContadores.setText(String.format(
                 "  Fila eventos: %d/%d   |   Fila medidas: %d/%d   |   Medidas descartadas: %d   |   "
-                        + "Eventos descartados: %d   |   Inválidos: %d   |   Tipos ignorados: %d",
+                        + "Eventos descartados: %d   |   104/1 resumidos: %d   |   Inválidos: %d   |   Tipos ignorados: %d",
                 fila.tamanhoEventos(), fila.capacidadeEventos(), fila.tamanhoMedidas(), fila.capacidadeMedidas(),
-                erros.medidasDescartadas(), erros.eventosDescartados(), erros.invalidos(), r.ignorados()));
+                erros.medidasDescartadas(), erros.eventosDescartados(), erros.avisos104Resumidos(),
+                erros.invalidos(), r.ignorados()));
 
         atualizarFaixaWatchdog();
 
