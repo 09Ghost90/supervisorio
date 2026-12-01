@@ -1,0 +1,34 @@
+2026-12-01 15:52:40.678 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Cycles (concorrente, ignorado)
+2026-12-01 15:52:40.679 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Pauses (pausa, medido)
+2026-12-01 15:52:40.679 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Cycles (concorrente, ignorado)
+2026-12-01 15:52:40.679 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Pauses (pausa, medido)
+2026-12-01 15:52:40.881 INFO [br.ufu.sctr.rede.ServidorTcp] Servidor ouvindo na porta 5300
+2026-12-01 15:52:40.931 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:42966
+2026-12-01 15:52:40.932 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:42966
+2026-12-01 15:52:40.970 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:42968
+2026-12-01 15:52:40.993 INFO [br.ufu.sctr.modelo.Modelo] Primeiro 104/2 do Módulo 4: 3 condições, 1 ocorrências
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 11 nova (ia > 11 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 12 nova (ia > 12 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 13 nova (ia > 13 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 14 nova (ia > 14 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 15 nova (ia > 15 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 16 nova (ia > 16 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 17 nova (ia > 17 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 18 nova (ia > 18 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 19 nova (ia > 19 && idMU > 0), ATIVA
+2026-12-01 15:52:43.984 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 20 nova (ia > 20 && idMU > 0), ATIVA
+2026-12-01 15:52:48.973 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 2 (acao == "ABRIR") ATIVA -> PAUSADA
+2026-12-01 15:52:50.828 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s (aquecimento do JIT) | Chegada no socket → te: n=115 p99=77.3 max=267.8 ms | Geração (ts) → tela (f: n=115 p99=77.1 max=268.0 ms | Espera na fila de EVEN: n=3876 p99=4.5 max=17.6 ms | Espera na fila de MEDI: n=0 p99=0.0 max=0.0 ms | Período real do tique : n=191 p99=53.2 max=94.8 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=4 medidas=0 | U real=0.000 (Cp99 0.000, Cmax 0.000) | memoria=80 MB
+2026-12-01 15:52:52.971 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 5 nova (estado == "ABERTA" && idChave == 4), ATIVA
+2026-12-01 15:52:56.971 WARNING [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 4 (ia > 15 && idMU != 3) ATIVA -> FALHA
+2026-12-01 15:52:59.974 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4: condição 1 removida (ia > 15 && idMU == 3)
+2026-12-01 15:53:00.823 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=117 p99=50.5 max=50.5 ms | Geração (ts) → tela (f: n=117 p99=51.0 max=51.0 ms | Espera na fila de EVEN: n=165 p99=0.8 max=2.4 ms | Espera na fila de MEDI: n=0 p99=0.0 max=0.0 ms | Período real do tique : n=199 p99=50.6 max=52.1 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=1 medidas=0 | U real=0.049 (Cp99 0.100, Cmax 0.170) | memoria=62 MB
+2026-12-01 15:53:04.474 WARNING [br.ufu.sctr.modelo.Modelo] 104/2 atrasado: 2750 ms desde o anterior (esperado 500 ms)
+2026-12-01 15:53:04.975 WARNING [br.ufu.sctr.modelo.ThreadModelo] Pacote inválido #1 (104/2 de 4:1): campo 'porIED' ausente ou não é lista
+2026-12-01 15:53:05.971 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:42968
+2026-12-01 15:53:06.171 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:49550
+2026-12-01 15:53:06.176 INFO [br.ufu.sctr.modelo.RegistroEmissores] Emissor 4:1 reiniciou o seq (4062 -> 1)
+2026-12-01 15:53:06.178 INFO [br.ufu.sctr.modelo.Modelo] Módulo 4 reiniciou: contadores do 104/2 voltaram a zero (total 10427 -> 0), 1 condições agora
+2026-12-01 15:53:10.823 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=54 p99=51.5 max=51.5 ms | Geração (ts) → tela (f: n=54 p99=52.0 max=52.0 ms | Espera na fila de EVEN: n=80 p99=4.7 max=4.7 ms | Espera na fila de MEDI: n=0 p99=0.0 max=0.0 ms | Período real do tique : n=199 p99=51.0 max=51.0 ms | invalidos=1 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=2 medidas=0 | U real=0.049 (Cp99 0.154, Cmax 0.278) | memoria=78 MB
+2026-12-01 15:53:10.970 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:49550
+2026-12-01 15:53:20.823 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=1 p99=45.1 max=45.1 ms | Geração (ts) → tela (f: n=1 p99=46.0 max=46.0 ms | Espera na fila de EVEN: n=1 p99=0.1 max=0.1 ms | Espera na fila de MEDI: n=0 p99=0.0 max=0.0 ms | Período real do tique : n=199 p99=50.6 max=50.6 ms | invalidos=1 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=0 medidas=0 | U real=0.049 (Cp99 0.148, Cmax 0.278) | memoria=62 MB
