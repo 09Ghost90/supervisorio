@@ -35,7 +35,7 @@ CP_ARQ      = target/classpath.txt
 # exec:java roda dentro da JVM do Maven, então as -D chegam no System.getProperty.
 PROPS = -Dsctr.hostMU=$(HOST_MU) -Dsctr.hostChaves=$(HOST_CHAVES)
 
-.PHONY: help build run iniciar run-rt iniciar-rt classpath clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos evidencias
+.PHONY: help build run iniciar run-rt iniciar-rt classpath clean ip config verificar teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos teste-m4 evidencias
 
 help:
 	@echo "Alvos:"
@@ -98,7 +98,7 @@ ip:
 
 # Testes com módulos falsos: repassa para mockTestes/Makefile.
 # Ex.: make teste, make teste-roteiro, make teste-carga DUR=10
-teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos:
+teste teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos teste-m4:
 	$(MAKE) -C mockTestes $@
 
 # Mostra que a 5300 está aberta em todas as interfaces e testa pelo IP de cada uma.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Simula os Módulos 1, 2, 4, 5a e 6 enviando pacotes ao supervisório (Módulo 3).
 
-Dados mockados no formato do Contrato de Pacotes v1.1: NDJSON por TCP na porta 5300,
+Dados mockados no formato do Contrato de Pacotes v1.2: NDJSON por TCP na porta 5300,
 uma conexão por MU e uma por chave, heartbeat 1/1 a cada 1 s.
 
 Uso:  python3 simulador_modulos.py [--host 127.0.0.1] [--porta 5300]
@@ -11,7 +11,8 @@ Roteiro (cerca de 22 s; depois todos desconectam):
    3 s  MU 1: pula 2 seq (perdidos), repete 1 seq (duplicado), manda um 99/1 sem "ia"
         e uma linha que não é JSON (2 inválidos)
    5 s  Curto no MU 3: rajada de 99/2, 101/1 (F50), chave 3 abre (102/11 + 102/1)
-   6 s  Módulo 4 manda um 104/1 e um tipo 999/9 (2 tipos ignorados)
+   0 s  Módulo 4 manda o relatório 104/2 a cada 500 ms (contadores acumulados)
+   6 s  Módulo 4 manda um 104/1 e um tipo 999/9 (1 tipo ignorado)
    7 s  CEP abre o alarme 5a-41 com 3 casas
    9 s  Fim do evento do MU 3 (101/2)
   10 s  Alarme 5a-41 cresce (mais 1 casa); chave 3 fecha
@@ -216,14 +217,33 @@ def cep(host, porta):
 # -------------------------------------------------------------- Módulo 4: filtros
 def filtros(host, porta):
     e = Emissor(host, porta, "4", 1)
+    conds = {7: ["ia > 15 && idMU == 3", {}], 8: ["ia > 12", {}]}  # id -> [descricao, {chaveIED: n}]
+    por_mu = {}
+
+    def contar(cond, mu):
+        conds[cond][1][str(mu)] = conds[cond][1].get(str(mu), 0) + 1
+        por_mu[str(mu)] = por_mu.get(str(mu), 0) + 1
 
     def passo(t, i):
         if i % 10 == 0:
             e.heartbeat()
+        # Ocorrências que o M4 "viu": MU 3 passa de 15 A no curto (5 s a 9 s); MUs 2 e 3 passam de 12 A.
+        if 5.0 <= t < 9.0:
+            contar(7, 3)
+        if i % 3 == 0:
+            contar(8, random.choice((2, 3)))
         if e.uma_vez("condicao", t >= 6.0):
             e.enviar("104/1", idCondicao=7, descricao="ia > 15 && idMU == 3", tipoDisparo="99/2",
                      moduloDisparo="1", idOrigemDisparo=3, seqDisparo=60)
             e.enviar("999/9", observacao="tipo que o supervisorio nao conhece")
+        if i % 5 == 0:  # 104/2 a cada 500 ms (v1.2): fotografia completa, contadores acumulados
+            def lista(d):
+                return [{"chaveIED": k, "ocorrencias": v} for k, v in sorted(d.items())]
+            e.enviar("104/2", intervaloMs=500, pacotesRecebidos=int(t * 60), totalOcorrencias=sum(por_mu.values()),
+                     emissoresAtivos=9, emissoresPerdidos=0, porIED=lista(por_mu),
+                     condicoes=[{"idCondicao": k, "descricao": d, "estado": "ATIVA",
+                                 "ocorrencias": sum(m.values()), "porIED": lista(m)}
+                                for k, (d, m) in sorted(conds.items())])
 
     rodar(0.1, passo)
     e.sock.close()

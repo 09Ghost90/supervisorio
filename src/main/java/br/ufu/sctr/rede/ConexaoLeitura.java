@@ -102,7 +102,13 @@ public class ConexaoLeitura implements Runnable {
                 return; // duplicado: processa uma única vez (Contrato, seção 8)
             }
 
-            if (FilaDupla.ehMedida(pacote.cabecalho().tipo())) {
+            if (FilaDupla.ehAvisoResumivel(tipo) && fila.tamanhoEventos() >= fila.capacidadeEventos() / 2) {
+                // Rajada de 104/1 (até ~1.000/s no pior caso do M4): com a fila prioritária já pela
+                // metade, o aviso não entra, para não atrasar 101/x, 102/x e 103/2 atrás dele.
+                // O total de ocorrências continua certo, porque chega no 104/2 seguinte.
+                long total = erros.somarAviso104Resumido();
+                logAvisos.registrar(Level.INFO, () -> "Fila de eventos pela metade: 104/1 resumido no 104/2 (total " + total + ")");
+            } else if (FilaDupla.ehMedida(tipo)) {
                 Pacote descartada = fila.colocarMedida(pacote);
                 if (descartada != null) {
                     long total = erros.somarMedidaDescartada();

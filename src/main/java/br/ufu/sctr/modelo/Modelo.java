@@ -7,6 +7,7 @@ import br.ufu.sctr.pacote.PacoteInvalidoException;
 import br.ufu.sctr.tempo.Latencias;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 // Estado do sistema em memória (TR-03, bloco "Estado do sistema").
@@ -42,6 +44,16 @@ public class Modelo {
     private long recebidoEmAtual, recebidoNsAtual; // chegada do pacote sendo aplicado
     private final Map<Long, CondicaoAtendida> condicoes = mapaLimitado(MAX_CONDICOES);
     private long contadorCondicoes = 0;
+    private long avisos104 = 0; // 104/1 aplicados desde o início (a lista guarda só os últimos)
+
+    // Relatório 104/2 do Módulo 4 (v1.2): só o último vale, porque os contadores são acumulados.
+    private RelatorioM4 relatorioM4;
+    // (ts, totalOcorrencias) dos últimos relatórios, para a taxa de ocorrências por segundo.
+    private final ArrayDeque<long[]> janelaTaxaM4 = new ArrayDeque<>();
+    private static final long JANELA_TAXA_MS = 2000;
+    private long relatoriosM4 = 0;
+    private int reiniciosM4 = 0;
+    private long intervaloMaxM4Ms = -1;
     private long ignorados = 0;
     private long recebidoNsMaisAntigo = 0; // RNF01: pacote mais antigo ainda não visto pela tela
     private long tsMaisAntigo = 0;
@@ -78,6 +90,7 @@ public class Modelo {
             case "102/1", "102/11" -> aplicarChave(cab, c);
             case "103/2" -> aplicarAlarme(cab, c);
             case "104/1" -> aplicarCondicao(cab, c);
+            case "104/2" -> aplicarRelatorioM4(cab, c);
             case "100/12" -> aplicarRespostaMU(c);
             // tipo desconhecido, ou 103/1 (vai do 5b ao 5a e não deveria chegar aqui): ignora
             default -> ignorados++;
@@ -145,6 +158,114 @@ public class Modelo {
                 Campos.longoOpcional(c, "seqDisparo", 0),
                 cab.ts());
         condicoes.put(++contadorCondicoes, cond);
+        avisos104++;
+    }
+
+    // 104/2 (v1.2): relatório periódico do Módulo 4. Cada um é uma fotografia completa e substitui
+    // o anterior; nada é somado. Campo obrigatório faltando = pacote inválido (nada muda na tela).
+    private void aplicarRelatorioM4(Cabecalho cab, JsonNode c) throws PacoteInvalidoException {
+        int intervaloMs = (int) Campos.longoOpcional(c, "intervaloMs", 500);
+        long pacotesRecebidos = naoNegativo(c, "pacotesRecebidos");
+        long total = naoNegativo(c, "totalOcorrencias");
+        int ativos = (int) naoNegativo(c, "emissoresAtivos");
+        int perdidos = (int) naoNegativo(c, "emissoresPerdidos");
+        List<ContagemIed> porIED = lerContagens(Campos.lista(c, "porIED"));
+        List<CondicaoM4> conds = new ArrayList<>();
+        for (JsonNode item : Campos.lista(c, "condicoes")) {
+            conds.add(new CondicaoM4(
+                    Campos.inteiro(item, "idCondicao"),
+                    Campos.texto(item, "descricao"),
+                    Campos.texto(item, "estado"),
+                    naoNegativo(item, "ocorrencias"),
+                    lerContagens(Campos.lista(item, "porIED"))));
+        }
+
+        RelatorioM4 anterior = relatorioM4;
+        long intervaloUltimo = -1;
+        if (anterior == null) {
+            LOG.info("Primeiro 104/2 do Módulo 4: " + conds.size() + " condições, " + total + " ocorrências");
+        } else {
+            boolean reiniciou = cab.seq() < anterior.seq() || total < anterior.totalOcorrencias()
+                    || pacotesRecebidos < anterior.pacotesRecebidos();
+            if (reiniciou) {
+                // Módulo 4 reiniciado: contadores voltaram a zero. Recomeça a taxa e o pior intervalo.
+                reiniciosM4++;
+                janelaTaxaM4.clear();
+                intervaloMaxM4Ms = -1;
+                LOG.info("Módulo 4 reiniciou: contadores do 104/2 voltaram a zero (total "
+                        + anterior.totalOcorrencias() + " -> " + total + "), " + conds.size() + " condições agora");
+            } else {
+                intervaloUltimo = (recebidoNsAtual - anterior.recebidoNs()) / 1_000_000;
+                intervaloMaxM4Ms = Math.max(intervaloMaxM4Ms, intervaloUltimo);
+                if (intervaloUltimo > 3L * intervaloMs) {
+                    LOG.warning("104/2 atrasado: " + intervaloUltimo + " ms desde o anterior (esperado " + intervaloMs + " ms)");
+                }
+            }
+            if (!reiniciou) {
+                registrarMudancasCondicoes(anterior.condicoes(), conds);
+            }
+        }
+
+        long somaIed = 0;
+        for (ContagemIed ci : porIED) {
+            somaIed += ci.ocorrencias();
+        }
+        boolean confere = somaIed == total;
+        if (!confere && (anterior == null || anterior.somaConfere())) {
+            LOG.warning("104/2 inconsistente: soma de porIED = " + somaIed + ", totalOcorrencias = " + total);
+        }
+
+        // Taxa: diferença de totalOcorrencias nos últimos ~2 s (pelo ts do Módulo 4).
+        janelaTaxaM4.addLast(new long[]{cab.ts(), total});
+        while (janelaTaxaM4.size() > 2 && cab.ts() - janelaTaxaM4.peekFirst()[0] > JANELA_TAXA_MS) {
+            janelaTaxaM4.pollFirst();
+        }
+        double taxa = Double.NaN;
+        long[] primeiro = janelaTaxaM4.peekFirst();
+        if (janelaTaxaM4.size() >= 2 && cab.ts() > primeiro[0]) {
+            taxa = (total - primeiro[1]) * 1000.0 / (cab.ts() - primeiro[0]);
+        }
+
+        relatorioM4 = new RelatorioM4(cab.ts(), cab.seq(), recebidoEmAtual, recebidoNsAtual, intervaloMs,
+                pacotesRecebidos, total, ativos, perdidos, List.copyOf(porIED), List.copyOf(conds),
+                taxa, intervaloUltimo, intervaloMaxM4Ms, ++relatoriosM4, reiniciosM4, confere);
+    }
+
+    // Loga só o que muda (condição nova, removida ou com outro estado): o 104/2 chega a 2 por segundo.
+    private static void registrarMudancasCondicoes(List<CondicaoM4> antes, List<CondicaoM4> agora) {
+        Map<Integer, CondicaoM4> mapaAntes = new LinkedHashMap<>();
+        for (CondicaoM4 c : antes) {
+            mapaAntes.put(c.idCondicao(), c);
+        }
+        for (CondicaoM4 c : agora) {
+            CondicaoM4 a = mapaAntes.remove(c.idCondicao());
+            if (a == null) {
+                LOG.info("Módulo 4: condição " + c.idCondicao() + " nova (" + c.descricao() + "), " + c.estado());
+            } else if (!a.estado().equals(c.estado())) {
+                Level nivel = c.emFalha() ? Level.WARNING : Level.INFO;
+                LOG.log(nivel, "Módulo 4: condição " + c.idCondicao() + " (" + c.descricao() + ") "
+                        + a.estado() + " -> " + c.estado());
+            }
+        }
+        for (CondicaoM4 c : mapaAntes.values()) {
+            LOG.info("Módulo 4: condição " + c.idCondicao() + " removida (" + c.descricao() + ")");
+        }
+    }
+
+    private static List<ContagemIed> lerContagens(JsonNode lista) throws PacoteInvalidoException {
+        List<ContagemIed> r = new ArrayList<>(lista.size());
+        for (JsonNode item : lista) {
+            r.add(new ContagemIed(Campos.texto(item, "chaveIED"), naoNegativo(item, "ocorrencias")));
+        }
+        return r;
+    }
+
+    private static long naoNegativo(JsonNode c, String campo) throws PacoteInvalidoException {
+        long v = Campos.longo(c, campo);
+        if (v < 0) {
+            throw new PacoteInvalidoException("campo '" + campo + "' negativo: " + v);
+        }
+        return v;
     }
 
     private void aplicarRespostaMU(JsonNode c) throws PacoteInvalidoException {
@@ -223,6 +344,8 @@ public class Modelo {
                 listaEmissores,
                 ignorados,
                 List.copyOf(condicoes.values()),
+                avisos104,
+                relatorioM4,
                 recebido, tsAntigo);
     }
 

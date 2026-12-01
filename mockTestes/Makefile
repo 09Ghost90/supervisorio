@@ -9,13 +9,15 @@
 #   make teste-carga      10 MUs na 5300 por 60 s (DUR=10 para encurtar)
 #   make teste-todos      roteiro e depois carga, em sequência
 #   make teste-rt         carga + proteção + chave respondendo (medição de tempo real)
+#   make teste-m4         falso Módulo 4: 104/2 a cada 500 ms, condições pausada/falha/removida,
+#                         silêncio, 104/2 inválido e reinício (RAJADA=1: ~1.000 104/1 por segundo)
 
 PY    ?= python3
 HOST  ?= localhost
 PORTA ?= 5300
 DUR   ?= 60
 
-.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos
+.PHONY: teste help checar teste-roteiro teste-comandos teste-carga teste-todos teste-rt teste-invalidos teste-m4
 
 teste help:
 	@echo "Testes (rode antes 'make iniciar' na raiz, em outro terminal):"
@@ -33,6 +35,9 @@ teste help:
 	@echo "                        make iniciar-rt EXTRA=-Dsctr.teste.comandos=1000"
 	@echo "                        No fim, o relatório fica em logs/tempo-real.md"
 	@echo "  make teste-invalidos  RNF04: 22 pacotes ruins, silêncio de 4 s e linha cortada (MU 9)"
+	@echo "  make teste-m4         falso Módulo 4 (~30 s): relatório 104/2 a cada 500 ms, condição"
+	@echo "                        pausada, em falha e removida, silêncio de 2,5 s, 104/2 inválido e"
+	@echo "                        reinício do M4. RAJADA=1 manda ~1.000 104/1/s entre 3 s e 8 s"
 	@echo ""
 	@echo "Variáveis: HOST=$(HOST) PORTA=$(PORTA) DUR=$(DUR) PY=$(PY)"
 	@echo "Exemplo: make teste-carga DUR=10"
@@ -64,3 +69,6 @@ teste-rt:
 # Robustez (RNF04): 22 pacotes ruins intercalados com válidos, silêncio de 4 s e linha cortada.
 teste-invalidos: checar
 	$(PY) invalidos.py --host $(HOST) --porta $(PORTA)
+
+teste-m4: checar
+	$(PY) falso_m4.py --host $(HOST) --porta $(PORTA) $(if $(filter 1,$(RAJADA)),--rajada,)
