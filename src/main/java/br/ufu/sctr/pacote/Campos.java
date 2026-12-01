@@ -37,6 +37,24 @@ public class Campos {
         return n.asInt();
     }
     
+    // longo obrigatório (contadores do 104/2)
+    public static long longo(JsonNode corpo, String campo) throws PacoteInvalidoException {
+        JsonNode n = corpo.get(campo);
+        if (n == null || !n.isIntegralNumber() || !n.canConvertToLong()) {
+            throw new PacoteInvalidoException("campo '" + campo + "' ausente ou não é inteiro");
+        }
+        return n.longValue();
+    }
+
+    // Lista obrigatória: devolve o nó do array, ou lança se faltar ou não for lista.
+    public static JsonNode lista(JsonNode corpo, String campo) throws PacoteInvalidoException {
+        JsonNode n = corpo.get(campo);
+        if (n == null || !n.isArray()) {
+            throw new PacoteInvalidoException("campo '" + campo + "' ausente ou não é lista");
+        }
+        return n;
+    }
+
     // longoOpcional
     public static long longoOpcional(JsonNode corpo, String campo, long valorDefault) throws PacoteInvalidoException {
         JsonNode n = corpo.get(campo);

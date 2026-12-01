@@ -9,8 +9,10 @@ import java.util.concurrent.locks.ReentrantLock;
 
 // Duas filas limitadas entre as threads de leitura e a thread do modelo:
 //
-//  - EVENTOS (prioritária): tudo que não é medida (1/1, 100/12, 101/x, 102/x, 103/2, 104/1).
+//  - EVENTOS (prioritária): tudo que não é medida (1/1, 100/12, 101/x, 102/x, 103/2, 104/x).
 //    Pequena e NUNCA descartada à toa: se lotar, a leitura espera até 100 ms (o TCP segura o emissor).
+//    Exceção (v1.2): o aviso 104/1 só entra se a fila estiver abaixo da metade. O M4 pode mandar
+//    até ~1.000 por segundo, e o total dessas ocorrências já vem no relatório 104/2 a cada 500 ms.
 //  - MEDIDAS (99/1, 99/2): limitada pelo prazo. Se lotar, descarta a MAIS ANTIGA, porque um dado
 //    velho já não cumpre a meta de 200 ms e o operador precisa do valor mais recente.
 //
@@ -43,6 +45,11 @@ public class FilaDupla {
 
     public static boolean ehMedida(String tipo) {
         return "99/1".equals(tipo) || "99/2".equals(tipo);
+    }
+
+    // Avisos que podem ficar de fora numa rajada, porque um relatório periódico os resume.
+    public static boolean ehAvisoResumivel(String tipo) {
+        return "104/1".equals(tipo);
     }
 
     // Coloca uma medida. Se a fila estiver cheia, tira a mais antiga e a devolve (para contar

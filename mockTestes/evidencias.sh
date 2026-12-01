@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda o plano de testes do Módulo 3 (T1 a T7, e T8 com LONGO=1) e guarda as evidências.
+# Roda o plano de testes do Módulo 3 (T1 a T7 e T9, e T8 com LONGO=1) e guarda as evidências.
 #
 # Cada teste abre o supervisório do zero (java direto, com as opções de tempo real), roda um
 # cenário com os módulos falsos, tira um print da tela (se houver DISPLAY e o "import" do
@@ -164,6 +164,29 @@ caiu=$(grep -c "Sem pacotes há 3 s\|Desconectou\|Conexão encerrada" "$SAIDA/T7
 erro=$(grep -c "Erro inesperado" "$SAIDA/T7-log.txt")
 ok=1; [ "$caiu" -ge 10 ] && [ "$erro" = 0 ] && ok=0
 resultado T7 "RF06, RNF04" "13 emissores param por 5 s e voltam" $ok "conexões encerradas e detectadas: $caiu; erros inesperados: $erro" "$p1, $p2"
+
+# T9: relatório 104/2 do Módulo 4 (v1.2), com rajada de 104/1, condição em falha, silêncio,
+# 104/2 inválido e reinício do M4.
+abrir "-Dsctr.teste.abaM4=true"
+"$PY" mockTestes/falso_m4.py --rajada > "$SAIDA/T9-saida.txt" 2>&1 &
+CARGA=$!
+esperar_ate 18
+p1=$(print_tela T9a-modulo4.png)
+esperar_ate 22.8
+p2=$(print_tela T9b-sem-relatorio.png)
+wait "$CARGA"
+fechar T9
+prim=$(grep -c "Primeiro 104/2 do Módulo 4" "$SAIDA/T9-log.txt")
+falha=$(grep -c "ATIVA -> FALHA" "$SAIDA/T9-log.txt")
+atraso=$(grep -c "104/2 atrasado" "$SAIDA/T9-log.txt")
+invalido=$(grep -c "104/2 de 4:1): campo 'porIED'" "$SAIDA/T9-log.txt")
+rein=$(grep -c "Módulo 4 reiniciou" "$SAIDA/T9-log.txt")
+incons=$(grep -c "104/2 inconsistente" "$SAIDA/T9-log.txt")
+erro=$(grep -c "Erro inesperado" "$SAIDA/T9-log.txt")
+evd=$(ultima_metrica T9 eventosDescartados)
+ok=1; [ "$prim" -ge 1 ] && [ "$falha" -ge 1 ] && [ "$atraso" -ge 1 ] && [ "$invalido" -ge 1 ] && [ "$rein" -ge 1 ] \
+    && [ "$incons" = 0 ] && [ "$erro" = 0 ] && [ "${evd:-0}" = 0 ] && ok=0
+resultado T9 "RF07 (v1.2), RNF04, RNF08" "Falso M4: 104/2 a cada 500 ms, ~1.000 104/1/s por 5 s, condição pausada/em falha/removida, silêncio de 2,5 s, 104/2 inválido, reinício" $ok "relatórios aplicados: $([ "$prim" -ge 1 ] && echo sim || echo não); FALHA no log: $falha; atraso detectado: $atraso; 104/2 inválido recusado: $invalido; reinício detectado: $rein; somas inconsistentes: $incons; eventos descartados: ${evd:-0}; erros inesperados: $erro" "$p1, $p2"
 
 # T8 (LONGO=1): memória sob carga por 10 min.
 if [ "$LONGO" = 1 ]; then
