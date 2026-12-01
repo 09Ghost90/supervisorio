@@ -4,7 +4,8 @@ import java.util.List;
 
 // Cópia do modelo num instante. A tela desenha a partir dela, sem tocar no modelo vivo.
 // mus = MUs que já mandaram medida; serie = só a do MU que a tela está mostrando (null se nenhum).
-// condicoes = condições do Módulo 4 atendidas (104/1, v1.1).
+// condicoes = últimos avisos de condição atendida do Módulo 4 (104/1); avisos104 = total recebido.
+// relatorioM4 = último relatório periódico do Módulo 4 (104/2, v1.2), ou null se nenhum chegou.
 // instante/instanteNs: hora do retrato nos dois relógios (parede e monotônico).
 // recebidoNsMaisAntigo / tsMaisAntigo: chegada (nanoTime) e ts do emissor do pacote mais antigo
 // aplicado desde o retrato anterior (0 se nenhum). Servem para medir o atraso até a tela (RNF01),
@@ -19,6 +20,8 @@ public record Retrato(long instante,
                       List<Emissor> emissores,
                       long ignorados,
                       List<CondicaoAtendida> condicoes,
+                      long avisos104,
+                      RelatorioM4 relatorioM4,
                       long recebidoNsMaisAntigo,
                       long tsMaisAntigo) {
 }
