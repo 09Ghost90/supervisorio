@@ -1,6 +1,6 @@
 # Módulo 3: supervisório (SCTR, UFU/FEELT)
 
-Supervisório em Java/Swing do trabalho de Sistemas em Tempo Real. Ele recebe, numa única tela, os pacotes de todos os módulos: medidas das merge units (M1), eventos de proteção (M2), condições do M4, alarmes do CEP (M5a) e estado das chaves (M6). Também comanda as chaves e parametriza os MUs. É **soft real time**: a meta é mostrar qualquer pacote em até 200 ms. O comando de chave tem prazo **firm** de 150 ms.
+Supervisório em Java/Swing do trabalho de Sistemas em Tempo Real. Ele recebe, numa única tela, os pacotes de todos os módulos: medidas das merge units (M1), eventos de proteção (M2), condições e relatório periódico do M4 (104/1 e 104/2), alarmes do CEP (M5a) e estado das chaves (M6). Também comanda as chaves e parametriza os MUs. É **soft real time**: a meta é mostrar qualquer pacote em até 200 ms. O comando de chave tem prazo **firm** de 150 ms.
 
 ![Tela do supervisório durante o teste de carga](docs/tela-supervisorio.png)
 
@@ -56,7 +56,7 @@ Para o `teste-rt`, abra antes com `make iniciar-rt EXTRA=-Dsctr.teste.comandos=1
 
 ### Plano de testes automático (T1 a T8)
 
-`make evidencias` roda sozinho os testes T1 a T7 (cerca de 4 min): abre o supervisório do zero para cada teste, roda o cenário, tira um print da tela, fecha e confere o log. `make evidencias LONGO=1` inclui o T8 (10 min de carga, memória). Tudo fica em `evidencias/<data>/`, com o `RESUMO.md` dizendo o que cada teste prova e se passou.
+`make evidencias` roda sozinho os testes T1 a T7 e o T9 (cerca de 5 min): abre o supervisório do zero para cada teste, roda o cenário, tira um print da tela, fecha e confere o log. `make evidencias LONGO=1` inclui o T8 (10 min de carga, memória). Tudo fica em `evidencias/<data>/`, com o `RESUMO.md` dizendo o que cada teste prova e se passou.
 
 A última execução está em [`evidencias/2026-11-30_1320/RESUMO.md`](evidencias/2026-11-30_1320/RESUMO.md): 8 aprovados, 0 reprovados.
 
@@ -70,6 +70,7 @@ A última execução está em [`evidencias/2026-11-30_1320/RESUMO.md`](evidencia
 | T6 | RNF07 | Thread do modelo morre |
 | T7 | RF06, RNF04 | 13 emissores caem e voltam |
 | T8 | RNF03 | 10 min de carga, memória a cada 10 s |
+| T9 | RF07 (v1.2), RNF04, RNF08 | Falso M4: 104/2 a cada 500 ms, rajada de ~1.000 104/1/s, condição pausada, em falha e removida, silêncio, 104/2 inválido e reinício do M4 |
 
 Testes de falha do próprio supervisório (o watchdog deve agir em até 1 s):
 
@@ -77,6 +78,18 @@ Testes de falha do próprio supervisório (o watchdog deve agir em até 1 s):
 make iniciar-rt EXTRA=-Dsctr.teste.falha=travar   # trava o modelo aos 15 s: faixa DADOS CONGELADOS
 make iniciar-rt EXTRA=-Dsctr.teste.falha=morrer   # mata o modelo aos 15 s: watchdog reinicia a thread
 ```
+
+## Módulo 4: relatório 104/2 (contrato v1.2)
+
+O Módulo 4 manda, pela mesma conexão na 5300, o `1/1` a cada 1 s, o `104/1` quando uma condição é atendida e o `104/2` a cada 500 ms. O `104/2` traz os contadores **acumulados** desde que o M4 abriu (total, por condição e por dispositivo), então o supervisório mostra sempre o último e não soma nada. Na área (3), aba **Módulo 4: ocorrências**:
+
+- resumo com o total, a taxa por segundo (diferença entre relatórios nos últimos 2 s), as condições pausadas ou em falha, os pacotes analisados pelo M4 e a idade do último relatório;
+- tabela por condição (acumulado), com o estado (ATIVA, PAUSADA em cinza, FALHA em vermelho) e os dispositivos;
+- barras por dispositivo (acumulado), com os nomes da especificação do M4 (`"3"` = MU 3, `"6#4"` = Chave 4, `"2#1"` = M2, `"3#1"` = operador do M3).
+
+Sem `104/2` por mais de 3 intervalos (1,5 s), ou com o M4 desconectado, o resumo fica âmbar com "SEM RELATÓRIO" e o log registra "104/2 atrasado". Um reinício do M4 (seq ou contadores menores) é detectado e a taxa recomeça. A aba **Módulo 4: avisos (104/1)** continua listando cada aviso. Numa rajada de `104/1` (até ~1.000/s no pior caso do M4), o aviso só entra na fila prioritária se ela estiver abaixo da metade; os que ficam de fora aparecem como "104/1 resumidos" no rodapé, sem perda de informação, porque o total chega no `104/2` seguinte.
+
+Teste: `make teste-m4` (ou `make teste-m4 RAJADA=1`) com o supervisório aberto.
 
 ## Onde ficam os resultados
 
