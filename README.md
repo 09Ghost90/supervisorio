@@ -58,7 +58,7 @@ Para o `teste-rt`, abra antes com `make iniciar-rt EXTRA=-Dsctr.teste.comandos=1
 
 `make evidencias` roda sozinho os testes T1 a T7 e o T9 (cerca de 5 min): abre o supervisório do zero para cada teste, roda o cenário, tira um print da tela, fecha e confere o log. `make evidencias LONGO=1` inclui o T8 (10 min de carga, memória). Tudo fica em `evidencias/<data>/`, com o `RESUMO.md` dizendo o que cada teste prova e se passou.
 
-A última execução está em [`evidencias/2026-11-30_1320/RESUMO.md`](evidencias/2026-11-30_1320/RESUMO.md): 8 aprovados, 0 reprovados.
+A última execução está em [`evidencias/2026-12-01_1547/RESUMO.md`](evidencias/2026-12-01_1547/RESUMO.md): T1 a T7 e T9, 8 aprovados, 0 reprovados. O T8 (memória, 10 min) foi aprovado em [`evidencias/2026-11-30_1320`](evidencias/2026-11-30_1320/RESUMO.md).
 
 | Teste | Requisitos | Cenário |
 |---|---|---|

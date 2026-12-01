@@ -1,0 +1,76 @@
+2026-12-01 15:48:55.726 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Cycles (concorrente, ignorado)
+2026-12-01 15:48:55.726 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Minor Pauses (pausa, medido)
+2026-12-01 15:48:55.727 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Cycles (concorrente, ignorado)
+2026-12-01 15:48:55.727 INFO [br.ufu.sctr.tempo.MonitorGc] Coletor: ZGC Major Pauses (pausa, medido)
+2026-12-01 15:48:55.952 WARNING [br.ufu.sctr.Main] MODO DE TESTE: comando automático às chaves a cada 1000 ms
+2026-12-01 15:48:55.953 WARNING [br.ufu.sctr.Main] MODO DE TESTE: 100/11 automático ao MU 1 em 5 s
+2026-12-01 15:48:55.962 INFO [br.ufu.sctr.rede.ServidorTcp] Servidor ouvindo na porta 5300
+2026-12-01 15:48:56.375 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:36790
+2026-12-01 15:48:56.376 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:36790
+2026-12-01 15:48:56.414 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:36798
+2026-12-01 15:48:56.414 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:36808
+2026-12-01 15:48:56.415 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:36820
+2026-12-01 15:48:56.415 INFO [br.ufu.sctr.rede.ConexaoLeitura] Conexão de leitura iniciada: /127.0.0.1:36826
+2026-12-01 15:48:56.473 INFO [br.ufu.sctr.rede.ConexaoCliente] chave-3: conectado a localhost:5600
+2026-12-01 15:48:56.475 INFO [br.ufu.sctr.rede.ConexaoCliente] chave-4: conectado a localhost:5600
+2026-12-01 15:48:56.955 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-1: ABRIR chave 3
+2026-12-01 15:48:56.959 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-2: ABRIR chave 4
+2026-12-01 15:48:57.113 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-2 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:48:57.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-3: FECHAR chave 3
+2026-12-01 15:48:57.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-4: FECHAR chave 4
+2026-12-01 15:48:58.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-4 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:48:58.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-5: ABRIR chave 3
+2026-12-01 15:48:58.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-6: ABRIR chave 4
+2026-12-01 15:48:59.107 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-6 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:48:59.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-7: FECHAR chave 3
+2026-12-01 15:48:59.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-8: FECHAR chave 4
+2026-12-01 15:49:00.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-8 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:00.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-9: ABRIR chave 3
+2026-12-01 15:49:00.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-10: ABRIR chave 4
+2026-12-01 15:49:00.956 INFO [br.ufu.sctr.rede.ConexaoCliente] mu-1: conectado a localhost:5100
+2026-12-01 15:49:01.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-10 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:01.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-11: FECHAR chave 3
+2026-12-01 15:49:01.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-12: FECHAR chave 4
+2026-12-01 15:49:01.962 INFO [br.ufu.sctr.Main] TESTE 100/11 ao MU 1: ACEITO após 1 envio(s)
+2026-12-01 15:49:02.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-12 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:02.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-13: ABRIR chave 3
+2026-12-01 15:49:02.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-14: ABRIR chave 4
+2026-12-01 15:49:03.107 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-14 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:03.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-15: FECHAR chave 3
+2026-12-01 15:49:03.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-16: FECHAR chave 4
+2026-12-01 15:49:04.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-16 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:04.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-17: ABRIR chave 3
+2026-12-01 15:49:04.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-18: ABRIR chave 4
+2026-12-01 15:49:05.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-18 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:05.900 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s (aquecimento do JIT) | Chegada no socket → te: n=19 p99=58.2 max=58.2 ms | Geração (ts) → tela (f: n=19 p99=58.0 max=58.0 ms | Espera na fila de EVEN: n=41 p99=24.2 max=24.2 ms | Espera na fila de MEDI: n=10 p99=24.9 max=24.9 ms | Período real do tique : n=191 p99=51.4 max=57.5 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=0 medidas=0 | U real=0.000 (Cp99 0.000, Cmax 0.000) | memoria=100 MB
+2026-12-01 15:49:05.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-19: FECHAR chave 3
+2026-12-01 15:49:05.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-20: FECHAR chave 4
+2026-12-01 15:49:06.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-20 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:06.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-21: ABRIR chave 3
+2026-12-01 15:49:06.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-22: ABRIR chave 4
+2026-12-01 15:49:07.106 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-22 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:07.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-23: FECHAR chave 3
+2026-12-01 15:49:07.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-24: FECHAR chave 4
+2026-12-01 15:49:08.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-24 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:08.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-25: ABRIR chave 3
+2026-12-01 15:49:08.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-26: ABRIR chave 4
+2026-12-01 15:49:09.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-26 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:09.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-27: FECHAR chave 3
+2026-12-01 15:49:09.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-28: FECHAR chave 4
+2026-12-01 15:49:10.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-28 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:10.389 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:36808
+2026-12-01 15:49:10.389 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:36798
+2026-12-01 15:49:10.389 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:36826
+2026-12-01 15:49:10.389 INFO [br.ufu.sctr.rede.ConexaoLeitura] Desconectou: /127.0.0.1:36820
+2026-12-01 15:49:10.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-29: ABRIR chave 3
+2026-12-01 15:49:10.953 INFO [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-30: ABRIR chave 4
+2026-12-01 15:49:11.004 WARNING [br.ufu.sctr.rede.ConexaoCliente] chave-3: falha ao enviar 102/10 (Broken pipe), reconectando
+2026-12-01 15:49:11.005 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-29: envio falhou (conexão caída)
+2026-12-01 15:49:11.005 WARNING [br.ufu.sctr.rede.ConexaoCliente] chave-4: falha ao enviar 102/10 (Broken pipe), reconectando
+2026-12-01 15:49:11.005 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-30: envio falhou (conexão caída)
+2026-12-01 15:49:11.055 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-29: envio falhou (conexão caída)
+2026-12-01 15:49:11.055 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-30: envio falhou (conexão caída)
+2026-12-01 15:49:11.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-29 sem 102/11 após 3 envios: chave 3 INDEFINIDA
+2026-12-01 15:49:11.105 WARNING [br.ufu.sctr.rede.GerenciadorComandos] Comando 3-30 sem 102/11 após 3 envios: chave 4 INDEFINIDA
+2026-12-01 15:49:12.076 WARNING [br.ufu.sctr.rede.ConexaoCliente] mu-1: falha ao enviar 1/1 (Broken pipe), reconectando
+2026-12-01 15:49:15.892 INFO [br.ufu.sctr.tempo.Metricas] METRICAS 10s | Chegada no socket → te: n=9 p99=47.7 max=47.7 ms | Geração (ts) → tela (f: n=9 p99=48.0 max=48.0 ms | Espera na fila de EVEN: n=17 p99=0.9 max=0.9 ms | Espera na fila de MEDI: n=4 p99=0.9 max=0.9 ms | Período real do tique : n=199 p99=51.7 max=52.5 ms | invalidos=0 medidasDescartadas=0 eventosDescartados=0 avisos104Resumidos=0 | filas max: eventos=0 medidas=0 | U real=0.044 (Cp99 0.112, Cmax 0.320) | memoria=98 MB

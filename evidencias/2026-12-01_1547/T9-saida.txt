@@ -1,0 +1,9 @@
+Falso M4 -> 127.0.0.1:5300 por 30 s com rajada de 104/1
+  8.0 s  condição 2 PAUSADA
+ 12.0 s  condição 5 criada
+ 16.0 s  condição 4 em FALHA
+ 19.0 s  condição 1 removida (total segue 10419)
+ 21.0 s  silêncio de 2,5 s
+ 24.0 s  104/2 sem porIED (inválido)
+ 25.0 s  Módulo 4 reiniciou (antes: {'1/1': 45, '104/1': 3926, '104/2': 91, 'inválido': 0})
+Fim. Enviados desde o último início: {'1/1': 10, '104/1': 30, '104/2': 20, 'inválido': 0}; total de ocorrências 52

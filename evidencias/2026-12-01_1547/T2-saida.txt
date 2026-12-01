@@ -1,0 +1,79 @@
+conectado a 127.0.0.1:5300 (porta local 45902)
+
+[ 1] 99/1 válido (referência)
+     esperado: aceita; MU 9 aparece conectado
+
+[ 2] JSON cortado: {"tipo":"99/1",
+     esperado: descarta, inválidos +1
+
+[ 3] texto que não é JSON
+     esperado: descarta, inválidos +1
+
+[ 4] JSON que não é objeto: [1,2,3]
+     esperado: descarta, inválidos +1
+
+[ 5] linha vazia
+     esperado: ignora ou conta como inválido; não pode cair
+
+[ 6] sem o campo tipo
+     esperado: descarta, inválidos +1
+
+[ 7] sem o campo seq
+     esperado: descarta, inválidos +1
+
+[ 8] seq com texto: "seq":"abc"
+     esperado: descarta, inválidos +1
+
+[ 9] 99/1 sem ia (campo obrigatório do corpo)
+     esperado: descarta, inválidos +1
+
+[10] tipo desconhecido 999/9
+     esperado: ignora (tipo novo não é erro), ignorados +1
+
+[11] campo desconhecido "novoCampo":123 e objeto aninhado
+     esperado: aceita e ignora os campos extras
+
+[12] versao 2
+     esperado: aceita o que conhece e registra aviso no log
+
+[13] pacote duplicado (mesmo seq do anterior)
+     esperado: processa uma vez só; duplicados +1
+
+[14] lacuna no seq (pula 4 números)
+     esperado: aceita; perdidos +4 (RNF06)
+
+[15] linha terminada em \r\n
+     esperado: aceita (readLine aceita \r\n)
+
+[16] dois JSON na mesma linha {..}{..}
+     esperado: descarta, inválidos +1
+
+[17] um JSON partido em 2 segmentos TCP, 300 ms entre eles
+     esperado: aceita inteiro
+
+[18] 5 JSON num único segmento TCP
+     esperado: aceita os 5
+
+[19] bytes que não são UTF-8 válido
+     esperado: descarta, inválidos +1
+
+[20] acentos em UTF-8 válido (idAtivo "ALIMENTAÇÃO-09")
+     esperado: aceita e mostra o texto certo
+
+[21] linha enorme (200 KB, sem fim de JSON)
+     esperado: descarta sem travar nem estourar memória
+
+[22] 99/1 válido final
+     esperado: aceita; MU 9 continua conectado
+
+=== Resumo para o emissor 1/9 (MU 9) ===
+válidos processados: 13   inválidos: 10 (+1 se a linha vazia contar)   tipos ignorados: 1   perdidos (lacuna no seq): 4   duplicados: 1
+último seq válido enviado: 19
+
+[conexão 1] silêncio de 4 s: o M3 deve marcar o MU 9 DESCONECTADO e fechar a conexão
+     o servidor fechou a conexão: OK
+
+[conexão 2] reconecta, manda um válido (MU 9 volta a CONECTADO) e fecha no meio de uma linha
+conectado a 127.0.0.1:5300 (porta local 47922)
+     esperado: a linha incompleta é descartada, a thread daquela conexão termina sem stack trace,
+     e o servidor continua aceitando outras conexões.
