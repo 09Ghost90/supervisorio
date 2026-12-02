@@ -23,8 +23,15 @@ public class TabelaLinhas<T> extends AbstractTableModel {
         if (novas.equals(linhas)) {
             return false;
         }
+        boolean mesmoTamanho = novas.size() == linhas.size();
         linhas = List.copyOf(novas);
-        fireTableDataChanged();
+        if (mesmoTamanho && !linhas.isEmpty()) {
+            // Só os valores mudaram: fireTableRowsUpdated mantém a seleção. fireTableDataChanged
+            // a apagaria a cada tique, desabilitando os botões por um instante e engolindo o clique.
+            fireTableRowsUpdated(0, linhas.size() - 1);
+        } else {
+            fireTableDataChanged();
+        }
         return true;
     }
 

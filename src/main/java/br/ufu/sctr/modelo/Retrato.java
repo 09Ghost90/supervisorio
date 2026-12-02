@@ -23,5 +23,11 @@ public record Retrato(long instante,
                       long avisos104,
                       RelatorioM4 relatorioM4,
                       long recebidoNsMaisAntigo,
-                      long tsMaisAntigo) {
+                      long tsMaisAntigo,
+                      Contadores contadores) {
+
+    // Totais desde o início (as listas acima guardam só os últimos 200 itens).
+    // eventos = 101/1 novos (f50 + f51 + outras funções); alarmes = alarmes do CEP novos (103/2).
+    public record Contadores(long eventos, long f50, long f51, long alarmes) {
+    }
 }

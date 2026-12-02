@@ -50,6 +50,11 @@ public class Modelo {
     private RelatorioM4 relatorioM4;
     // (ts, totalOcorrencias) dos últimos relatórios, para a taxa de ocorrências por segundo.
     private final ArrayDeque<long[]> janelaTaxaM4 = new ArrayDeque<>();
+    // Totais desde o início, para o contador de alarmes da tela (as listas são limitadas a 200).
+    private long totalEventos = 0;
+    private long totalF50 = 0;
+    private long totalF51 = 0;
+    private long totalAlarmes = 0;
     private static final long JANELA_TAXA_MS = 2000;
     private long relatoriosM4 = 0;
     private int reiniciosM4 = 0;
@@ -119,6 +124,14 @@ public class Modelo {
                 List.copyOf(Campos.listaTexto(c, "fases")),
                 Campos.numeroOpcional(c, "correnteA", Double.NaN),
                 cab.ts(), 0, tsMedida);
+        if (!eventos.containsKey(idEvento)) {
+            totalEventos++;
+            if ("50".equals(ev.funcao())) {
+                totalF50++;
+            } else if ("51".equals(ev.funcao())) {
+                totalF51++;
+            }
+        }
         eventos.put(idEvento, ev);
     }
 
@@ -304,6 +317,9 @@ public class Modelo {
                 return;
             }
         }
+        if (anterior == null) {
+            totalAlarmes++;
+        }
         alarmes.put(idAlarme, new AlarmeCep(idAlarme, regra,
                 Campos.inteiro(c, "codigoEvento"),
                 Campos.inteiro(c, "quantidadeEventos"),
@@ -346,7 +362,8 @@ public class Modelo {
                 List.copyOf(condicoes.values()),
                 avisos104,
                 relatorioM4,
-                recebido, tsAntigo);
+                recebido, tsAntigo,
+                new Retrato.Contadores(totalEventos, totalF50, totalF51, totalAlarmes));
     }
 
     // LinkedHashMap que descarta o item mais antigo quando passa do limite.

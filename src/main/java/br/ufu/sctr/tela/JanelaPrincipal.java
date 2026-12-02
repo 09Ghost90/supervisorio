@@ -86,7 +86,7 @@ public class JanelaPrincipal extends JFrame {
             new TabelaLinhas.Coluna<>("Função", EventoProtecao::funcao),
             new TabelaLinhas.Coluna<>("Fases", ev -> String.join(",", ev.fases())),
             new TabelaLinhas.Coluna<>("Id", EventoProtecao::idEvento)
-    ), ev -> ev.ativo() ? new Color[]{Cores.ATENCAO_FUNDO, Cores.ATENCAO_TEXTO}
+    ), ev -> ev.ativo() ? new Color[]{Cores.ALARME_FUNDO, Cores.ALARME_TEXTO} // P1: a proteção atuou (F50 ou F51)
             : new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO});
 
     private final PainelTabela<CondicaoAtendida> painelCondicoes = new PainelTabela<>(null, List.of(
@@ -95,7 +95,11 @@ public class JanelaPrincipal extends JFrame {
             new TabelaLinhas.Coluna<>("Descrição", CondicaoAtendida::descricao),
             new TabelaLinhas.Coluna<>("Disparo", c -> c.tipoDisparo() + " de " + c.moduloDisparo() + ":"
                     + c.idOrigemDisparo() + " seq " + c.seqDisparo())
-    ), c -> null);
+    ), c -> new Color[]{Cores.PRIORIDADE2_FUNDO, Cores.PRIORIDADE2_TEXTO}); // P2: condição anormal, sem trip
+
+    private JTabbedPane abasEventos;
+    private String tituloEventos = "";
+    private String tituloAlarmes = "";
 
     // (4) Chaves, com o comando manual
     private final PainelChaves painelChaves;
@@ -179,6 +183,10 @@ public class JanelaPrincipal extends JFrame {
         this.metricas = metricas;
         this.watchdog = watchdog;
         this.painelChaves = new PainelChaves(comandos);
+        // "Limpar encerrados": só some o que já terminou; o que está ativo fica (ISA-101/18.2).
+        painelEventos.permitirLimpar(ev -> !ev.ativo(), EventoProtecao::idEvento);
+        painelAlarmes.permitirLimpar(AlarmeCep::encerrado, AlarmeCep::idAlarme);
+        painelCondicoes.permitirLimpar(c -> true, c -> c); // aviso 104/1 é pontual: já nasce encerrado
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
@@ -236,6 +244,7 @@ public class JanelaPrincipal extends JFrame {
         serie.add(lblSerie, BorderLayout.SOUTH);
 
         JTabbedPane abas = new JTabbedPane();
+        abasEventos = abas;
         abas.addTab("Eventos de proteção", painelEventos);
         abas.addTab("Módulo 4: ocorrências", painelModulo4);
         abas.addTab("Módulo 4: avisos (104/1)", painelCondicoes);
@@ -305,6 +314,24 @@ public class JanelaPrincipal extends JFrame {
         }
     }
 
+    // Contador de alarmes: ativos agora e total desde o início (por função, para os eventos).
+    private void atualizarContadores(Retrato r) {
+        Retrato.Contadores c = r.contadores();
+        long eventosAtivos = r.eventos().stream().filter(EventoProtecao::ativo).count();
+        String t = "Eventos de proteção (" + eventosAtivos + " ativos · " + c.eventos() + " no total: F50 "
+                + c.f50() + ", F51 " + c.f51() + ")";
+        if (!t.equals(tituloEventos)) {
+            tituloEventos = t;
+            abasEventos.setTitleAt(abasEventos.indexOfComponent(painelEventos), t);
+        }
+        long alarmesAbertos = r.alarmes().stream().filter(a -> !a.encerrado()).count();
+        String ta = "(5) Alarmes do CEP: " + alarmesAbertos + " abertos · " + c.alarmes() + " no total";
+        if (!ta.equals(tituloAlarmes)) {
+            tituloAlarmes = ta;
+            painelAlarmes.setBorder(BorderFactory.createTitledBorder(ta));
+        }
+    }
+
     private void atualizarTela() {
         Controlador.Estado estado = controlador.estado();
         boolean monitorando = estado == Controlador.Estado.MONITORANDO;
@@ -321,6 +348,9 @@ public class JanelaPrincipal extends JFrame {
         Retrato r = modelo.retrato(mu, JANELAS_MS[seletorJanela.getSelectedIndex()]);
 
         atualizarSeletor(r.mus());
+        if (monitorando) {
+            r.mus().forEach(parametros::conhecerMU); // heartbeat 1/1 na 5100 desde o início
+        }
         // Eventos de proteção do MU mostrado viram marcas no gráfico, no instante da causa (ts).
         List<GraficoCorrente.Marca> marcas = new ArrayList<>();
         if (r.serie() != null) {
@@ -339,6 +369,7 @@ public class JanelaPrincipal extends JFrame {
         eventos.sort(Comparator.comparing(EventoProtecao::ativo).reversed()
                 .thenComparing(Comparator.comparingLong(EventoProtecao::tsCausa).reversed()));
         painelEventos.atualizar(eventos);
+        atualizarContadores(r);
 
         List<CondicaoAtendida> condicoes = new ArrayList<>(r.condicoes());
         condicoes.sort(Comparator.comparingLong(CondicaoAtendida::ts).reversed());
