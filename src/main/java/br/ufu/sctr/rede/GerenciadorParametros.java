@@ -45,13 +45,23 @@ public class GerenciadorParametros {
         conexoes.clear();
     }
 
-    // Devolve o idRequisicao (para a tela acompanhar a resposta).
-    public int enviar(int idMU, String parametro, double valor) {
-        ConexaoCliente c = conexoes.computeIfAbsent(idMU, id -> {
+    // Abre a conexão 5100 do MU assim que ele aparece, para o heartbeat 1/1 sair desde o
+    // início, e não só depois do primeiro 100/11.
+    public void conhecerMU(int idMU) {
+        conexao(idMU);
+    }
+
+    private ConexaoCliente conexao(int idMU) {
+        return conexoes.computeIfAbsent(idMU, id -> {
             ConexaoCliente nova = new ConexaoCliente(host(id), PORTA_MU, "mu-" + id);
             nova.iniciar();
             return nova;
         });
+    }
+
+    // Devolve o idRequisicao (para a tela acompanhar a resposta).
+    public int enviar(int idMU, String parametro, double valor) {
+        ConexaoCliente c = conexao(idMU);
         int id = contador.incrementAndGet();
         requisicoes.put(id, new Requisicao(id, idMU, parametro, valor, Situacao.PENDENTE, 0, ""));
         // A conexão pode estar abrindo agora: a primeira tentativa espera um pouco.
