@@ -90,15 +90,19 @@ public class JanelaPrincipal extends JFrame {
             : new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO});
 
     private final PainelTabela<CondicaoAtendida> painelCondicoes = new PainelTabela<>(null, List.of(
+            new TabelaLinhas.Coluna<>("Situação", c -> c.ativo(System.currentTimeMillis()) ? "ATIVO" : "encerrado"),
             new TabelaLinhas.Coluna<>("Hora", c -> Formatos.hora(c.ts())),
             new TabelaLinhas.Coluna<>("Condição", CondicaoAtendida::idCondicao),
             new TabelaLinhas.Coluna<>("Descrição", CondicaoAtendida::descricao),
             new TabelaLinhas.Coluna<>("Disparo", c -> c.tipoDisparo() + " de " + c.moduloDisparo() + ":"
                     + c.idOrigemDisparo() + " seq " + c.seqDisparo())
-    ), c -> new Color[]{Cores.PRIORIDADE2_FUNDO, Cores.PRIORIDADE2_TEXTO}); // P2: condição anormal, sem trip
+    ), c -> c.ativo(System.currentTimeMillis())
+            ? new Color[]{Cores.PRIORIDADE2_FUNDO, Cores.PRIORIDADE2_TEXTO} // P2: condição anormal, sem trip
+            : new Color[]{Cores.INATIVO_FUNDO, Cores.INATIVO_TEXTO});      // 2 s sem novo 104/1: encerrado
 
     private JTabbedPane abasEventos;
     private String tituloEventos = "";
+    private long avisosAtivosAntes = -1;
     private String tituloAlarmes = "";
 
     // (4) Chaves, com o comando manual
@@ -186,7 +190,7 @@ public class JanelaPrincipal extends JFrame {
         // "Limpar encerrados": só some o que já terminou; o que está ativo fica (ISA-101/18.2).
         painelEventos.permitirLimpar(ev -> !ev.ativo(), EventoProtecao::idEvento);
         painelAlarmes.permitirLimpar(AlarmeCep::encerrado, AlarmeCep::idAlarme);
-        painelCondicoes.permitirLimpar(c -> true, c -> c); // aviso 104/1 é pontual: já nasce encerrado
+        painelCondicoes.permitirLimpar(c -> !c.ativo(System.currentTimeMillis()), c -> c); // 104/1 encerra após 2 s
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
@@ -250,6 +254,9 @@ public class JanelaPrincipal extends JFrame {
         abas.addTab("Módulo 4: avisos (104/1)", painelCondicoes);
         if (Boolean.getBoolean("sctr.teste.abaM4")) {
             abas.setSelectedComponent(painelModulo4); // para o print do teste T9 (make evidencias)
+        }
+        if (Boolean.getBoolean("sctr.teste.abaAvisos")) {
+            abas.setSelectedComponent(painelCondicoes); // para o print dos avisos 104/1 apagando
         }
         JPanel area3 = new JPanel(new BorderLayout());
         area3.setBorder(BorderFactory.createTitledBorder("(3) Eventos"));
@@ -373,7 +380,19 @@ public class JanelaPrincipal extends JFrame {
 
         List<CondicaoAtendida> condicoes = new ArrayList<>(r.condicoes());
         condicoes.sort(Comparator.comparingLong(CondicaoAtendida::ts).reversed());
-        painelCondicoes.atualizar(condicoes);
+        // O 104/1 apaga sozinho (2 s sem aviso novo): sem pacote novo a lista não muda, então a tabela
+        // é repintada quando o número de avisos ativos muda, e o título da aba mostra esse número.
+        long agoraMs = System.currentTimeMillis();
+        long avisosAtivos = condicoes.stream().filter(c -> c.ativo(agoraMs)).count();
+        if (!painelCondicoes.atualizar(condicoes) && avisosAtivos != avisosAtivosAntes) {
+            painelCondicoes.tabela.repaint();
+        }
+        if (avisosAtivos != avisosAtivosAntes) {
+            int aba = abasEventos.indexOfComponent(painelCondicoes);
+            abasEventos.setTitleAt(aba, "Módulo 4: avisos (" + avisosAtivos + ")"); // curto: as 3 abas numa linha
+            abasEventos.setToolTipTextAt(aba, avisosAtivos + " avisos 104/1 ativos (laranja até 2 s sem aviso novo)");
+        }
+        avisosAtivosAntes = avisosAtivos;
         Emissor m4 = r.emissores().stream().filter(e -> "4".equals(e.modulo())).findFirst().orElse(null);
         painelModulo4.atualizar(r.relatorioM4(), m4, r.instante());
 
