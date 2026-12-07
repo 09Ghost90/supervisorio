@@ -68,7 +68,7 @@ public class Main {
         watchdog.iniciar();
 
         ServidorTcp servidor = new ServidorTcp(PORTA, new LeitorPacote(), fila, registro, erros);
-        Controlador controlador = new Controlador(servidor, comandos);
+        Controlador controlador = new Controlador(servidor, comandos, parametros);
         Metricas metricas = new Metricas(fila, registro, erros, watchdog);
         metricas.iniciar();
         // Ao fechar o programa, grava o relatório final de tempo real (logs/tempo-real.md).
