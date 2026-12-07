@@ -1,6 +1,7 @@
 package br.ufu.sctr.controle;
 
 import br.ufu.sctr.rede.GerenciadorComandos;
+import br.ufu.sctr.rede.GerenciadorParametros;
 import br.ufu.sctr.rede.ServidorTcp;
 import br.ufu.sctr.tempo.Prioridades;
 
@@ -30,12 +31,14 @@ public class Controlador {
 
     private final ServidorTcp servidor;
     private final GerenciadorComandos comandos;
+    private final GerenciadorParametros parametros;
     private final AtomicReference<Estado> estado = new AtomicReference<>(Estado.PARADO);
     private final AtomicReference<String> aviso = new AtomicReference<>();
 
-    public Controlador(ServidorTcp servidor, GerenciadorComandos comandos) {
+    public Controlador(ServidorTcp servidor, GerenciadorComandos comandos, GerenciadorParametros parametros) {
         this.servidor = servidor;
         this.comandos = comandos;
+        this.parametros = parametros;
     }
 
     public Estado estado() {
@@ -72,7 +75,8 @@ public class Controlador {
             return;
         }
         rodar("parar", () -> {
-            comandos.parar();
+            comandos.parar();   // fecha as conexões 5600 com as chaves
+            parametros.parar(); // fecha as conexões 5100 com os MUs (reabrem no próximo Iniciar)
             servidor.parar();
             estado.set(Estado.PARADO);
             LOG.info("Monitoramento parado");
