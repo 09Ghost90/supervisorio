@@ -313,7 +313,7 @@ public class Modelo {
             casas = new ArrayList<>(uniao);
             if (cab.seq() < anterior.seq()) {
                 alarmes.put(idAlarme, new AlarmeCep(idAlarme, anterior.regra(), anterior.codigoEvento(),
-                        anterior.quantidadeEventos(), List.copyOf(casas), anterior.quadra(),
+                        anterior.quantidadeEventos(), List.copyOf(casas), anterior.quadra(), anterior.causa(),
                         anterior.tsInicio(), anterior.tsFim(), anterior.seq(), anterior.encerrado()));
                 return;
             }
@@ -326,10 +326,23 @@ public class Modelo {
                 Campos.inteiro(c, "quantidadeEventos"),
                 List.copyOf(casas),
                 Campos.textoOpcional(c, "quadra", "-"),
+                causa(c),
                 Campos.longoOpcional(c, "tsInicio", cab.ts()),
                 Campos.longoOpcional(c, "tsFim", cab.ts()),
                 cab.seq(),
                 anterior != null && anterior.encerrado()));
+    }
+
+    // Causa raiz do alarme R3 do CEP: nivelCausa + idCausa (ex. "transformador T-00537").
+    // Campos opcionais: sem idCausa (alarme R1) fica "-". idTransformador, idAlimentador e
+    // alarmesFilhos não são exibidos.
+    private static String causa(JsonNode c) throws PacoteInvalidoException {
+        String id = Campos.textoOpcional(c, "idCausa", "").trim();
+        if (id.isEmpty()) {
+            return "-";
+        }
+        String nivel = Campos.textoOpcional(c, "nivelCausa", "").trim();
+        return nivel.isEmpty() ? id : nivel + " " + id;
     }
 
     // Tira uma cópia de tudo, menos das séries: só a do MU que a tela mostra (muDaTela) e só os
