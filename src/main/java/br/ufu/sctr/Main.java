@@ -27,6 +27,7 @@ import java.util.logging.Logger;
 // Uso: make run (Maven) ou make run-rt (java direto, com as opções de tempo real da JVM).
 // Host das chaves (porta 5600): -Dsctr.hostChaves=... (padrão localhost).
 // Host dos MUs (porta 5100): -Dsctr.hostMU=... ou -Dsctr.hostMU.<idMU>=... (padrão localhost).
+// Os dois podem ser trocados com o programa rodando no botão "Conexões…"; vazio = sem IP.
 // Só para testes: -Dsctr.teste.comandos=<ms> manda ABRIR/FECHAR alternados às chaves conectadas
 // a cada <ms> (mede o tempo de resposta do comando sob carga); -Dsctr.teste.falha=travar|morrer;
 // -Dsctr.teste.parametros=<idMU> manda um 100/11 a esse MU.
