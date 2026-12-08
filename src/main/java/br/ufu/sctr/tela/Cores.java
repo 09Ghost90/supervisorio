@@ -15,8 +15,6 @@ public final class Cores {
     public static final Color ATENCAO_TEXTO = new Color(0x664D03);
     public static final Color MANUTENCAO_FUNDO = new Color(0xDCE6F5);
     public static final Color MANUTENCAO_TEXTO = new Color(0x1F3B70);
-    public static final Color OK_FUNDO = new Color(0xD1E7DD);         // conexão de saída aberta
-    public static final Color OK_TEXTO = new Color(0x0F5132);
     public static final Color INATIVO_FUNDO = new Color(0xEEEEEE);   // emissor desconectado, item encerrado
     public static final Color INATIVO_TEXTO = new Color(0x777777);
 
