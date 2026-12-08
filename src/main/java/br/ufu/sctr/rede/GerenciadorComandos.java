@@ -49,7 +49,7 @@ public class GerenciadorComandos {
         }
     }
 
-    private final String host;
+    private volatile String host;
     private final Map<Integer, ConexaoCliente> conexoes = new ConcurrentHashMap<>();
     private final Map<Integer, Comando> ultimos = new ConcurrentHashMap<>();
     private final AtomicLong contador = new AtomicLong();
@@ -58,7 +58,37 @@ public class GerenciadorComandos {
     private volatile boolean ativo = false;
 
     public GerenciadorComandos(String host) {
-        this.host = host;
+        this.host = host == null ? "" : host.trim();
+    }
+
+    public String host() {
+        return host;
+    }
+
+    // Troca o IP das chaves com o programa rodando (menu "Conexões"). As conexões abertas
+    // são fechadas e refeitas com o IP novo. Vazio = sem IP: não tenta conectar.
+    public synchronized void trocarHost(String novo) {
+        String h = novo == null ? "" : novo.trim();
+        if (h.equals(host)) {
+            return;
+        }
+        host = h;
+        LOG.info("IP das chaves (5600) trocado para " + (h.isEmpty() ? "(sem IP)" : h));
+        for (Integer id : List.copyOf(conexoes.keySet())) {
+            conexoes.compute(id, (k, antiga) -> {
+                if (antiga != null) {
+                    antiga.parar();
+                }
+                ConexaoCliente c = new ConexaoCliente(h, PORTA_CHAVES, "chave-" + k);
+                c.iniciar();
+                return c;
+            });
+        }
+    }
+
+    // Quantas conexões 5600 estão abertas agora (para o indicador da tela).
+    public int quantasConectadas() {
+        return (int) conexoes.values().stream().filter(ConexaoCliente::conectada).count();
     }
 
     public void iniciar() {
@@ -66,14 +96,14 @@ public class GerenciadorComandos {
     }
 
     // Fecha todas as conexões com as chaves (botão Parar).
-    public void parar() {
+    public synchronized void parar() {
         ativo = false;
         conexoes.values().forEach(ConexaoCliente::parar);
         conexoes.clear();
     }
 
     // Abre a conexão com a chave na primeira vez que ela aparece num 102/1.
-    public void conhecerChave(int idChave) {
+    public synchronized void conhecerChave(int idChave) {
         if (!ativo) {
             return;
         }
