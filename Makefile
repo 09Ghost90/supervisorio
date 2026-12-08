@@ -25,7 +25,9 @@ MVN         ?= mvn -q
 #  -Xlog:gc*         registra cada coleta e cada pausa em logs/gc.log (valor exato das pausas)
 # PRIO=1 liga -XX:ThreadPriorityPolicy=1 (prioridades Java viram "nice"; precisa de sudo).
 PRIO        ?= 0
-JVM_RT      ?= -Xms512m -Xmx512m -XX:+UseZGC -XX:+ZGenerational -XX:+AlwaysPreTouch \
+# -XX:+ZGenerational só existe no Java 21/22 (a partir do 24 dá "Unrecognized VM option"): só entra se a JVM aceitar.
+ZGEN        := $(shell java -XX:+UseZGC -XX:+ZGenerational -version >/dev/null 2>&1 && echo -XX:+ZGenerational)
+JVM_RT      ?= -Xms512m -Xmx512m -XX:+UseZGC $(ZGEN) -XX:+AlwaysPreTouch \
                -Xlog:gc*:file=logs/gc.log:uptime,level,tags:filecount=3,filesize=5m
 ifeq ($(PRIO),1)
 JVM_RT += -XX:ThreadPriorityPolicy=1
