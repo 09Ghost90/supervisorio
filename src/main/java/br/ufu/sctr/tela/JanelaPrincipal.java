@@ -64,10 +64,6 @@ public class JanelaPrincipal extends JFrame {
     private final JButton btnIniciar = new JButton("Iniciar");
     private final JButton btnParar = new JButton("Parar");
     private final JLabel lblEstado = new JLabel();
-    private final JButton btnConexoes = new JButton("Conexões…");
-    private final JLabel lblConexaoMU = new JLabel();
-    private final JLabel lblConexaoChaves = new JLabel();
-    private final GerenciadorComandos comandos;
 
     // (2) Gráfico de corrente do MU selecionado (etapa 8)
     private static final String[] JANELAS = {"10 s", "30 s", "1 min", "5 min", "10 min"};
@@ -189,7 +185,6 @@ public class JanelaPrincipal extends JFrame {
         this.fila = fila;
         this.controlador = controlador;
         this.parametros = parametros;
-        this.comandos = comandos;
         this.metricas = metricas;
         this.watchdog = watchdog;
         this.painelChaves = new PainelChaves(comandos);
@@ -228,16 +223,6 @@ public class JanelaPrincipal extends JFrame {
         barra.add(btnParar);
         barra.add(new JLabel("   Estado:"));
         barra.add(lblEstado);
-        // IP do M1 e do M6 trocável sem reiniciar, com indicador do estado das conexões de saída.
-        btnConexoes.addActionListener(e -> new DialogoConexoes(this, parametros, comandos).setVisible(true));
-        for (JLabel l : new JLabel[]{lblConexaoMU, lblConexaoChaves}) {
-            l.setOpaque(true);
-            l.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-        }
-        barra.add(new JLabel("     "));
-        barra.add(btnConexoes);
-        barra.add(lblConexaoMU);
-        barra.add(lblConexaoChaves);
         return topo;
     }
 
@@ -359,10 +344,6 @@ public class JanelaPrincipal extends JFrame {
         Controlador.Estado estado = controlador.estado();
         boolean monitorando = estado == Controlador.Estado.MONITORANDO;
         lblEstado.setText(estado.texto);
-        indicador(lblConexaoMU, "M1 (5100)", parametros.host(), parametros.quantosConectados(),
-                parametros.quantosConhecidos(), monitorando);
-        indicador(lblConexaoChaves, "M6 (5600)", comandos.host(), comandos.quantasConectadas(),
-                comandos.chavesConhecidas().size(), monitorando);
         btnIniciar.setEnabled(estado == Controlador.Estado.PARADO);
         btnParar.setEnabled(monitorando);
         String aviso = controlador.pegarAviso();
@@ -453,37 +434,6 @@ public class JanelaPrincipal extends JFrame {
     }
 
     // Faixa vermelha enquanto o watchdog diz que os dados estão congelados.
-    // Verde: todas conectadas. Laranja: tentando (alguma sem conexão). Cinza: sem IP, parado ou
-    // ainda nenhum MU/chave apareceu na 5300 (a conexão de saída só abre depois disso).
-    private static void indicador(JLabel l, String nome, String host, int conectadas, int conhecidas,
-                                  boolean monitorando) {
-        String txt;
-        Color fundo;
-        Color texto;
-        if (host.isEmpty()) {
-            txt = nome + ": sem IP";
-            fundo = Cores.INATIVO_FUNDO;
-            texto = Cores.INATIVO_TEXTO;
-        } else if (!monitorando || conhecidas == 0) {
-            txt = nome + ": " + host + " · aguardando";
-            fundo = Cores.INATIVO_FUNDO;
-            texto = Cores.INATIVO_TEXTO;
-        } else if (conectadas == conhecidas) {
-            txt = nome + ": " + host + " · " + conectadas + "/" + conhecidas + " conectado";
-            fundo = Cores.OK_FUNDO;
-            texto = Cores.OK_TEXTO;
-        } else {
-            txt = nome + ": " + host + " · " + conectadas + "/" + conhecidas + " (tentando)";
-            fundo = Cores.PRIORIDADE2_FUNDO;
-            texto = Cores.PRIORIDADE2_TEXTO;
-        }
-        if (!txt.equals(l.getText())) {
-            l.setText(txt);
-            l.setBackground(fundo);
-            l.setForeground(texto);
-        }
-    }
-
     private void atualizarFaixaWatchdog() {
         Watchdog.Situacao sit = watchdog.situacao();
         boolean mostrar = sit != Watchdog.Situacao.OK;

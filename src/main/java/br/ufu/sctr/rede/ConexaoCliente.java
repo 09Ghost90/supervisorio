@@ -60,10 +60,6 @@ public class ConexaoCliente implements Runnable {
         return conectada;
     }
 
-    public String host() {
-        return host;
-    }
-
     @Override
     public void run() {
         while (ativa) {
@@ -84,9 +80,6 @@ public class ConexaoCliente implements Runnable {
     }
 
     private void conectar() {
-        if (host == null || host.isBlank()) {
-            return; // sem IP configurado: espera o operador informar em "Conexões"
-        }
         try {
             Socket s = new Socket();
             s.connect(new InetSocketAddress(host, porta), RECONEXAO_MS);
