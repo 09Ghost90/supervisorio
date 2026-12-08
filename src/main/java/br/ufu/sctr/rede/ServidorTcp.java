@@ -65,6 +65,7 @@ public class ServidorTcp {
                 ConexaoLeitura conexao = new ConexaoLeitura(socket, leitor, fila, registro, erros,
                         () -> conexoes.remove(socket));
                 // Tarefa τ1: uma thread de leitura por conexão, prioridade alta (D = 1 ms).
+                // THREAD POR CONEXÃO
                 Prioridades.thread(conexao, "leitura-" + socket.getRemoteSocketAddress(), Prioridades.LEITURA).start();
             } catch (SocketException e) {
                 // serverSocket fechado por parar(): sai do laço
