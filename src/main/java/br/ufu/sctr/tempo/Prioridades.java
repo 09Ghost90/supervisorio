@@ -11,8 +11,11 @@ package br.ufu.sctr.tempo;
 // documentam a intenção e passam a valer se o programa rodar com a política ligada.
 public final class Prioridades {
 
+    // TODAS AS THREADS SÃO CRIADAS AQUI:
+    // GANHAM: NOME E PRIORIDADE
+
     public static final int WATCHDOG = Thread.MAX_PRIORITY;        // 10: supervisão (T = 500 ms)
-    public static final int LEITURA = Thread.MAX_PRIORITY - 1;     // 9: D = 1 ms (chegadas a cada 1 ms)
+    public static final int LEITURA = Thread.MAX_PRIORITY - 1;     // 9: D = 1 ms (chegadas a cada 1 ms) // UMA CRIADA POR CONEXÃO
     public static final int MODELO = Thread.MAX_PRIORITY - 1;      // 9: D = 1 ms (precisa acompanhar a leitura)
     public static final int COMANDOS = Thread.MAX_PRIORITY - 2;    // 8: D = 50 ms, tarefa firm (comando manual)
     public static final int CLIENTES = Thread.MAX_PRIORITY - 2;    // 8: heartbeat e reconexão das portas 5600/5100
