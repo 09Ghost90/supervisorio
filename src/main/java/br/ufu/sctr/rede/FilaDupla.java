@@ -36,7 +36,7 @@ public class FilaDupla {
     private final Condition naoVazia = trava.newCondition();
     private final Condition espacoEventos = trava.newCondition();
 
-    public FilaDupla(int capEventos, int capMedidas) {
+    public FilaDupla(int capEventos, int capMedidas) { // Fila Dupla (Prioridade)
         this.capEventos = capEventos;
         this.capMedidas = capMedidas;
         this.eventos = new ArrayDeque<>(capEventos);
