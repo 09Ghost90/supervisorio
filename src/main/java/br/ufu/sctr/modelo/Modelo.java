@@ -169,7 +169,8 @@ public class Modelo {
                 Campos.textoOpcional(c, "moduloDisparo", "?"),
                 (int) Campos.longoOpcional(c, "idOrigemDisparo", 0),
                 Campos.longoOpcional(c, "seqDisparo", 0),
-                cab.ts());
+                cab.ts(),
+                System.currentTimeMillis());
         condicoes.put(++contadorCondicoes, cond);
         avisos104++;
     }
