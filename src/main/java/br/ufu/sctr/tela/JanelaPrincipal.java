@@ -116,6 +116,7 @@ public class JanelaPrincipal extends JFrame {
     private final PainelTabela<AlarmeCep> painelAlarmes = new PainelTabela<>("(5) Alarmes do CEP", List.of(
             new TabelaLinhas.Coluna<>("Situação", a -> a.encerrado() ? "encerrado" : "ABERTO"),
             new TabelaLinhas.Coluna<>("Quadra", AlarmeCep::quadra),
+            new TabelaLinhas.Coluna<>("Causa", AlarmeCep::causa),
             new TabelaLinhas.Coluna<>("Código", AlarmeCep::codigoEvento),
             new TabelaLinhas.Coluna<>("Eventos", AlarmeCep::quantidadeEventos),
             new TabelaLinhas.Coluna<>("Casas", a -> a.casasAfetadas().size()),
