@@ -61,7 +61,6 @@ help:
 	@echo "  HOST_CHAVES=<ip do Módulo 6, porta 5600>"
 	@echo ""
 	@echo "Exemplo: make run HOST_MU=192.168.43.20 HOST_CHAVES=192.168.43.31"
-	@echo "Sem IP (preencher depois no botão Conexões… da tela): make run HOST_MU= HOST_CHAVES="
 
 build:
 	$(MVN) compile

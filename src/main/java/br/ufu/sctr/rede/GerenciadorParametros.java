@@ -2,7 +2,6 @@ package br.ufu.sctr.rede;
 
 import br.ufu.sctr.tempo.Prioridades;
 
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -36,50 +35,12 @@ public class GerenciadorParametros {
     private final ScheduledExecutorService agenda = Executors.newSingleThreadScheduledExecutor(
             r -> Prioridades.thread(r, "parametros", Prioridades.CLIENTES));
 
-    // IP dos MUs: começa com -Dsctr.hostMU (padrão localhost) e pode ser trocado pela tela.
-    // -Dsctr.hostMU.<idMU>=... vale para um MU só, até o operador trocar o IP pela tela.
-    private volatile String hostGlobal = System.getProperty("sctr.hostMU", "localhost").trim();
-    private volatile boolean trocadoPelaTela = false;
-
-    private String host(int idMU) {
-        return trocadoPelaTela ? hostGlobal : System.getProperty("sctr.hostMU." + idMU, hostGlobal);
+    // Host do MU: -Dsctr.hostMU.<idMU>=..., senão -Dsctr.hostMU=..., senão localhost.
+    private static String host(int idMU) {
+        return System.getProperty("sctr.hostMU." + idMU, System.getProperty("sctr.hostMU", "localhost"));
     }
 
-    public String host() {
-        return hostGlobal;
-    }
-
-    // Troca o IP dos MUs com o programa rodando (menu "Conexões"). As conexões 5100 abertas
-    // são fechadas e refeitas com o IP novo. Vazio = sem IP: não tenta conectar.
-    public synchronized void trocarHost(String novo) {
-        String h = novo == null ? "" : novo.trim();
-        if (h.equals(hostGlobal) && trocadoPelaTela) {
-            return;
-        }
-        hostGlobal = h;
-        trocadoPelaTela = true;
-        LOG.info("IP dos MUs (5100) trocado para " + (h.isEmpty() ? "(sem IP)" : h));
-        for (Integer id : List.copyOf(conexoes.keySet())) {
-            conexoes.compute(id, (k, antiga) -> {
-                if (antiga != null) {
-                    antiga.parar();
-                }
-                ConexaoCliente c = new ConexaoCliente(h, PORTA_MU, "mu-" + k);
-                c.iniciar();
-                return c;
-            });
-        }
-    }
-
-    public int quantosConhecidos() {
-        return conexoes.size();
-    }
-
-    public int quantosConectados() {
-        return (int) conexoes.values().stream().filter(ConexaoCliente::conectada).count();
-    }
-
-    public synchronized void parar() {
+    public void parar() {
         conexoes.values().forEach(ConexaoCliente::parar);
         conexoes.clear();
     }
@@ -90,7 +51,7 @@ public class GerenciadorParametros {
         conexao(idMU);
     }
 
-    private synchronized ConexaoCliente conexao(int idMU) {
+    private ConexaoCliente conexao(int idMU) {
         return conexoes.computeIfAbsent(idMU, id -> {
             ConexaoCliente nova = new ConexaoCliente(host(id), PORTA_MU, "mu-" + id);
             nova.iniciar();
