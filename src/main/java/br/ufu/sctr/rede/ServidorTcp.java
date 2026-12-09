@@ -52,7 +52,7 @@ public class ServidorTcp {
         serverSocket = ss;
         // A thread recebe o seu próprio ServerSocket: depois de um Parar + Iniciar, a thread
         // antiga não enxerga o socket novo e termina, em vez de aceitar conexões nele também.
-        threadAceite = Prioridades.thread(() -> aceitarConexoes(ss), "aceite-" + porta, Prioridades.CONTROLE);
+        threadAceite = Prioridades.thread(() -> aceitarConexoes(ss), "aceite-" + porta, Prioridades.CONTROLE); // CRIA UMA THREAD POR CONEXÃO.
         threadAceite.start();
         LOG.info("Servidor ouvindo na porta " + porta);
     }

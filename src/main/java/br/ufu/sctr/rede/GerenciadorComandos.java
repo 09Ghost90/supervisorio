@@ -32,6 +32,7 @@ public class GerenciadorComandos {
     public static final int META_RESPOSTA_MS = 100;                     // contrato, seção 7
     public static final int PRAZO_INDEFINIDA_MS = TIMEOUT_MS * MAX_ENVIOS; // 150 ms
 
+    // Máquina de estados do M6
     public enum Situacao {
         PENDENTE, EXECUTADO, JA_NO_ESTADO, REJEITADO, SEM_RESPOSTA
     }

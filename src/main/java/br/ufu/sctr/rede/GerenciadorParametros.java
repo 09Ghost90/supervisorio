@@ -20,6 +20,7 @@ public class GerenciadorParametros {
     public static final int TIMEOUT_MS = 100;
     public static final int MAX_ENVIOS = 3;
 
+    // Máquina de estados do M1
     public enum Situacao { PENDENTE, ACEITO, RECUSADO, SEM_RESPOSTA }
 
     public record Requisicao(int idRequisicao, int idMU, String parametro, double valor,

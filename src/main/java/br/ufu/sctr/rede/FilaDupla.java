@@ -24,6 +24,9 @@ import java.util.concurrent.locks.ReentrantLock;
 // são ~115 ms de fila no pior caso. Somados aos 50 ms do tique e ao desenho, cabe nos 200 ms.
 public class FilaDupla {
 
+    //EVENTOS (256) NUNCA DESCARTA E SEMPRE ESVAZIA PRIMEIRO
+    //MEDIDAS (128) SE LOTAR DESCARTA A MAIS ANTIGA
+
     public static final int CAPACIDADE_EVENTOS = 256;
     public static final int CAPACIDADE_MEDIDAS = 128;
 
